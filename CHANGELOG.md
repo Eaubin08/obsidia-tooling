@@ -2,6 +2,11 @@
 
 Toutes les versions ci-dessous proviennent fidèlement de `scripts/f10_rf_heritage_tool.py` sur la branche `obsidia/x138-native-convergence-20261215`.
 
+## [v0.4.1] — Hotfix packaging setuptools
+- Déclaration explicite de `[tool.setuptools.packages.find]` (`include = ["obsidia_tooling*"]`) dans `pyproject.toml` pour corriger l'erreur `Multiple top-level packages discovered in a flat-layout: ['schemas', 'obsidia_tooling']`.
+- `schemas/heritage_index_v4.schema.json` conservé comme ressource documentaire externe au package Python.
+- Ajout du test de packaging `tests/test_packaging_install.py` et `.gitignore`.
+
 ## [v0.4.0] — V4 enrichie (provenance `af90ea97`, `8b509554`, `6fd454da`, `26970ca2`)
 - `af90ea97` (V4) : actualisation en direct du snapshot pendant `batch-copy` (`_register_in_snapshot`), invalidation versionnée du cache AST (`AST_CACHE_VERSION = 4`), cartographie inter-packs (`compute_inter_pack_candidates`, marquée `CANDIDATE_NOT_ATTESTED`), suivi de reprise (`completed_batches`), garde création `__init__.py` si `copied_py > 0`.
 - `8b509554` : filtrage `__pycache__` et gestion `OSError` / `PermissionError` dans `build_runtime_snapshot()` avec recensement explicite dans `snap["unreadable"]`.

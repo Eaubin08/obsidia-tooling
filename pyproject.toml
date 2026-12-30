@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "obsidia-tooling"
-version = "0.4.0"
+version = "0.4.1"
 description = "Generic persistent heritage indexing, SHA-256/AST comparison, provenance tracking and faithful batch restitution tooling for Obsidia repositories."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -12,3 +12,8 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["obsidia_tooling*"]
+exclude = ["schemas*", "examples*", "tests*"]
