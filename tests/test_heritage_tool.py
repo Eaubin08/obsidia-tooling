@@ -55,3 +55,8 @@ def test_role_classification_and_non_silent_filter(tmp_path: Path) -> None:
     assert res["skipped_filtered"] == 1
     assert idx["sources"]["src"]["counts"]["role_counts"]["THIRD_PARTY_ENV"] == 1
     assert idx["provenance_by_norm_sha_count"] == 2
+    (tmp_path / "cand" / "pending_dir").mkdir(parents=True)
+    cov = heritage.compute_heritage_coverage_report(idx, root=tmp_path, candidate_roots=("cand",))
+    assert cov["indexed_sources"] == 1
+    assert cov["storage_metrics"]["third_party_bytes"] > 0
+    assert cov["pending_unindexed_dirs"] == ["cand/pending_dir"]

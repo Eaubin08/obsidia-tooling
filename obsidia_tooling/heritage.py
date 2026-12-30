@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import shutil
 import sys
 import time
 from pathlib import Path
@@ -316,6 +317,71 @@ def copy_faithful_batch(
         "copied_py": copied_py, "copied_data": copied_data, "skipped_match": skipped_match,
         "skipped_filtered": skipped_filtered, "refused_overwrite": refused_overwrite,
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "dest": dest_rel,
+    }
+
+
+def compute_heritage_coverage_report(
+    index: dict[str, Any],
+    *,
+    root: Path | None = None,
+    candidate_roots: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """Compute scope-explicit heritage coverage, role breakdown, storage metrics, and pending dirs."""
+    sources = index.get("sources", {})
+    completed = index.get("completed_batches", {})
+    status_counts: dict[str, int] = {}
+    role_counts: dict[str, int] = {}
+    py_bytes = 0
+    third_party_bytes = 0
+    data_bytes = 0
+    data_count = 0
+    total_scan_ms = 0.0
+    for rep in sources.values():
+        total_scan_ms += float(rep.get("counts", {}).get("scan_elapsed_ms", 0.0))
+        for e in rep.get("py_entries", []):
+            st = e.get("status", "UNKNOWN")
+            status_counts[st] = status_counts.get(st, 0) + 1
+            r = e.get("role", "PROJECT_SOURCE")
+            role_counts[r] = role_counts.get(r, 0) + 1
+            sz = int(e.get("size", 0))
+            py_bytes += sz
+            if r == "THIRD_PARTY_ENV":
+                third_party_bytes += sz
+        for d in rep.get("data_entries", []):
+            data_count += 1
+            data_bytes += int(d.get("bytes", 0))
+    if data_count:
+        role_counts["HISTORICAL_DATA"] = data_count
+    pending: list[str] = []
+    if root is not None and candidate_roots:
+        known = set(sources) | set(completed)
+        for cr in candidate_roots:
+            cp = root / cr
+            if not cp.exists():
+                continue
+            for sub in sorted(cp.iterdir()):
+                if sub.is_dir():
+                    rel = str(sub.relative_to(root)).replace("\\", "/")
+                    if rel not in known:
+                        pending.append(rel)
+    disk_free = shutil.disk_usage(root or Path(".")).free
+    return {
+        "indexed_sources": len(sources),
+        "completed_batches": len(completed),
+        "total_py_entries": sum(status_counts.values()),
+        "py_status_counts": status_counts,
+        "total_data_entries": data_count,
+        "role_counts": role_counts,
+        "unique_norm_sha_provenances": len(index.get("provenance_by_norm_sha", {})),
+        "inter_pack_candidate_links": len(index.get("inter_pack_candidate_links", [])),
+        "storage_metrics": {
+            "indexed_py_bytes": py_bytes,
+            "indexed_data_bytes": data_bytes,
+            "third_party_bytes": third_party_bytes,
+            "free_disk_bytes": disk_free,
+            "total_scan_ms": round(total_scan_ms, 2),
+        },
+        "pending_unindexed_dirs": pending,
     }
 
 

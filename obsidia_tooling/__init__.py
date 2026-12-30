@@ -5,13 +5,14 @@ from obsidia_tooling.heritage import (
     build_runtime_snapshot,
     classify_dependencies,
     classify_heritage_role,
+    compute_heritage_coverage_report,
     compute_inter_pack_candidates,
     compute_provenance_map,
     copy_faithful_batch,
     scan_heritage_source,
 )
 
-__version__ = "0.4.2"
+__version__ = "0.4.3"
 
 __all__ = [
     "AST_CACHE_VERSION",
@@ -20,6 +21,7 @@ __all__ = [
     "build_runtime_snapshot",
     "classify_dependencies",
     "classify_heritage_role",
+    "compute_heritage_coverage_report",
     "compute_inter_pack_candidates",
     "compute_provenance_map",
     "copy_faithful_batch",
