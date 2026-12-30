@@ -1,0 +1,24 @@
+{
+  "status": "PROPOSED",
+  "source_commit": "0eae4a7",
+  "source_report": "P1_SYNC/REPORTS/NATIVE07.json",
+  "tooling_commit": "f1ad5a04f61e6085415a638c93a6f354745a2aa1",
+  "findings": [
+    {
+      "id": "EXPECTED_OBLIGATION_UNIVERSE",
+      "proposal": "Require an independently established nonempty expected obligation ID set for closure claims; reject missing IDs. Preserve distinction between local completeness and authority.",
+      "qualification": "P1 isolated wrapper passed empty, missing and unresolved cases."
+    },
+    {
+      "id": "IO_PROJECTION_EXPANSION",
+      "observation": {
+        "raw_bytes": 713,
+        "projection_bytes": 720,
+        "credits_saved": "UNKNOWN"
+      },
+      "proposal": "Expose signed size delta and optionally retain raw view when projection expands, without weakening diagnostic preservation."
+    }
+  ],
+  "authority": "NONE",
+  "automatic_merge": false
+}
