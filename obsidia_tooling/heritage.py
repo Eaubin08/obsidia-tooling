@@ -1,0 +1,320 @@
+"""Persistent off-runtime heritage indexing, AST/SHA-256 comparison, inter-pack mapping & batch copy tool (V4).
+
+Generic core (raw + normalized SHA-256, schema-versioned mtime/size incremental cache,
+live-updated snapshot during multi-batch copy, inter-pack candidate producer-consumer links,
+non-Python asset inventory, no-overwrite guard, resume tracking) separated from Brody config.
+"""
+from __future__ import annotations
+
+import ast
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+# ── Brody-specific configuration ──────────────────────────────────────────────
+ROOT = Path(__file__).resolve().parents[1]
+INDEX_PATH = ROOT / "F10_RF_HERITAGE_INDEX.json"
+BRODY_RUNTIME_ROOTS: tuple[str, ...] = ("brody", "app", "apps", "periphery", "translator")
+BRODY_DATA_EXTS: set[str] = {
+    ".json", ".jsonl", ".csv", ".tsv", ".sqlite", ".sqlite3", ".db",
+    ".txt", ".md", ".gz", ".yaml", ".yml", ".toml", ".npy", ".npz", ".pkl", ".mat",
+}
+AST_CACHE_VERSION = 4
+
+
+# ── Generic heritage core ─────────────────────────────────────────────────────
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _normalized_text(raw: bytes) -> str:
+    return raw.decode("utf-8-sig", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _norm_sha256(raw: bytes) -> str:
+    return hashlib.sha256(_normalized_text(raw).encode("utf-8")).hexdigest()
+
+
+def ast_structural_summary(text: str) -> dict[str, Any]:
+    """Extract top-level defs, all imports (incl. conditional), and call targets."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as exc:
+        return {"syntax_error": f"{exc.msg}:{exc.lineno}", "classes": [], "functions": [], "imports": [], "calls": []}
+    classes = [n.name for n in tree.body if isinstance(n, ast.ClassDef)]
+    functions = [n.name for n in tree.body if isinstance(n, ast.FunctionDef)]
+    imports: set[str] = set()
+    calls: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imports.update(a.name for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imports.add(node.module)
+        elif isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                calls.add(node.func.id)
+            elif isinstance(node.func, ast.Attribute):
+                calls.add(node.func.attr)
+    return {
+        "ast_version": AST_CACHE_VERSION,
+        "classes": classes,
+        "functions": functions,
+        "imports": sorted(imports),
+        "calls": sorted(calls)[:80],
+    }
+
+
+def _register_in_snapshot(snap: dict[str, Any], rel: str, raw: bytes) -> None:
+    snap["by_sha"].setdefault(_sha256_bytes(raw), []).append(rel)
+    snap["by_norm_sha"].setdefault(_norm_sha256(raw), []).append(rel)
+    snap["by_name"].setdefault(Path(rel).name, []).append(rel)
+    mod = rel[:-3].replace("/", ".")
+    snap["modules"].add(mod[:-9] if mod.endswith(".__init__") else mod)
+
+
+def build_runtime_snapshot(
+    root: Path | None = None,
+    runtime_roots: tuple[str, ...] = BRODY_RUNTIME_ROOTS,
+) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    root = root or ROOT
+    snap: dict[str, Any] = {"by_sha": {}, "by_norm_sha": {}, "by_name": {}, "modules": set(), "unreadable": []}
+    for top in runtime_roots:
+        tp = root / top
+        if not tp.exists():
+            continue
+        for p in tp.rglob("*.py"):
+            if "__pycache__" in p.parts:
+                continue
+            rel = str(p.relative_to(root)).replace("\\", "/")
+            try:
+                _register_in_snapshot(snap, rel, p.read_bytes())
+            except OSError as exc:
+                snap["unreadable"].append({"path": rel, "error": str(exc)})
+    snap["snapshot_elapsed_ms"] = round((time.perf_counter() - t0) * 1000.0, 2)
+    return snap
+
+
+def classify_dependencies(imports: list[str], runtime_modules: set[str]) -> dict[str, list[str]]:
+    stdlib = set(sys.stdlib_module_names)
+    resolved, external_stdlib, unresolved = [], [], []
+    for imp in imports:
+        top = imp.split(".")[0]
+        if imp in runtime_modules or any(m.startswith(imp + ".") or imp.startswith(m + ".") for m in runtime_modules if "." in m):
+            resolved.append(imp)
+        elif top in stdlib:
+            external_stdlib.append(imp)
+        else:
+            unresolved.append(imp)
+    return {"resolved_internal": resolved, "external_stdlib": external_stdlib, "unresolved": unresolved}
+
+
+def scan_heritage_source(
+    source_rel: str,
+    *,
+    root: Path | None = None,
+    runtime_roots: tuple[str, ...] = BRODY_RUNTIME_ROOTS,
+    data_exts: set[str] = BRODY_DATA_EXTS,
+    snapshot: dict[str, Any] | None = None,
+    prev_source_entry: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    root = root or ROOT
+    src = root / source_rel
+    if not src.exists():
+        raise FileNotFoundError(source_rel)
+    snap = snapshot or build_runtime_snapshot(root, runtime_roots)
+    by_sha, by_norm_sha, by_name, rt_mods = snap["by_sha"], snap["by_norm_sha"], snap["by_name"], snap["modules"]
+    prev_by_path = {
+        e["path"]: e for e in (prev_source_entry or {}).get("py_entries", [])
+        if e.get("ast_version") == AST_CACHE_VERSION and "mtime_ns" in e
+    }
+
+    py_entries, data_entries = [], []
+    reused_cache = 0
+    for p in sorted(src.rglob("*")):
+        if not p.is_file() or "__pycache__" in p.parts:
+            continue
+        rel = str(p.relative_to(root)).replace("\\", "/")
+        st = p.stat()
+        if p.suffix == ".py":
+            prev = prev_by_path.get(rel)
+            if prev and prev.get("mtime_ns") == st.st_mtime_ns and prev.get("size") == st.st_size:
+                sha, nsha = prev["sha256"], prev["norm_sha256"]
+                ast_info = {k: prev[k] for k in ("ast_version", "classes", "functions", "imports", "calls") if k in prev}
+                reused_cache += 1
+            else:
+                raw = p.read_bytes()
+                sha, nsha = _sha256_bytes(raw), _norm_sha256(raw)
+                ast_info = ast_structural_summary(_normalized_text(raw))
+            status = (
+                "EXACT_SHA_IN_RUNTIME" if sha in by_sha else
+                "NORM_MATCH_IN_RUNTIME" if nsha in by_norm_sha else
+                "SAME_NAME_DIVERGENT" if p.name in by_name else
+                "MISSING_FROM_RUNTIME"
+            )
+            py_entries.append({
+                "path": rel, "name": p.name, "sha256": sha, "norm_sha256": nsha,
+                "mtime_ns": st.st_mtime_ns, "size": st.st_size, "status": status,
+                "runtime_matches": (by_sha.get(sha) or by_norm_sha.get(nsha) or by_name.get(p.name, [])[:3]),
+                "dependencies": classify_dependencies(ast_info.get("imports", []), rt_mods),
+                **ast_info,
+            })
+        elif p.suffix.lower() in data_exts:
+            data_entries.append({"path": rel, "name": p.name, "sha256": _sha256_bytes(p.read_bytes()), "bytes": st.st_size})
+
+    def_index: dict[str, str] = {}
+    for e in py_entries:
+        for fn in e.get("functions", []) + e.get("classes", []):
+            def_index.setdefault(fn, e["path"])
+    candidate_links = [
+        {"consumer": e["path"], "symbol": c, "producer": def_index[c], "relation_status": "CANDIDATE_NOT_ATTESTED"}
+        for e in py_entries for c in e.get("calls", [])
+        if c in def_index and def_index[c] != e["path"]
+    ][:100]
+
+    counts = {
+        "total_py": len(py_entries),
+        "exact_sha": sum(1 for e in py_entries if e["status"] == "EXACT_SHA_IN_RUNTIME"),
+        "norm_match": sum(1 for e in py_entries if e["status"] == "NORM_MATCH_IN_RUNTIME"),
+        "same_name_divergent": sum(1 for e in py_entries if e["status"] == "SAME_NAME_DIVERGENT"),
+        "missing_from_runtime": sum(1 for e in py_entries if e["status"] == "MISSING_FROM_RUNTIME"),
+        "associated_data_files": len(data_entries),
+        "candidate_producer_consumer_links": len(candidate_links),
+        "reused_ast_cache": reused_cache,
+        "scan_elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+    }
+    return {"source": source_rel, "counts": counts, "py_entries": py_entries, "data_entries": data_entries, "candidate_links": candidate_links}
+
+
+def compute_provenance_map(index: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Preserve all historical campaign memberships for every norm_sha256 across packs."""
+    prov: dict[str, dict[str, Any]] = {}
+    for src_key, rep in index.get("sources", {}).items():
+        for e in rep.get("py_entries", []):
+            nsha = e.get("norm_sha256")
+            if not nsha:
+                continue
+            slot = prov.setdefault(nsha, {"name": e["name"], "runtime_matches": list(e.get("runtime_matches", [])), "memberships": []})
+            slot["memberships"].append({"pack": src_key, "path": e["path"], "status": e["status"]})
+    return prov
+
+
+def compute_inter_pack_candidates(index: dict[str, Any], limit: int = 150) -> list[dict[str, Any]]:
+    """Build inter-pack candidate producer->consumer links (explicitly non-attested)."""
+    global_defs: dict[str, tuple[str, str]] = {}
+    for src_key, rep in index.get("sources", {}).items():
+        for e in rep.get("py_entries", []):
+            for sym in e.get("functions", []) + e.get("classes", []):
+                if len(sym) > 4:
+                    global_defs.setdefault(sym, (src_key, e["path"]))
+    links: list[dict[str, Any]] = []
+    for src_key, rep in index.get("sources", {}).items():
+        for e in rep.get("py_entries", []):
+            for c in e.get("calls", []):
+                hit = global_defs.get(c)
+                if hit and hit[0] != src_key:
+                    links.append({
+                        "consumer_pack": src_key, "consumer": e["path"],
+                        "symbol": c, "producer_pack": hit[0], "producer": hit[1],
+                        "relation_status": "CANDIDATE_NOT_ATTESTED",
+                    })
+                    if len(links) >= limit:
+                        return links
+    return links
+
+
+def copy_faithful_batch(
+    source_rel: str,
+    dest_rel: str,
+    *,
+    root: Path | None = None,
+    runtime_roots: tuple[str, ...] = BRODY_RUNTIME_ROOTS,
+    data_exts: set[str] = BRODY_DATA_EXTS,
+    include_data: bool = True,
+    only_missing_or_divergent: bool = True,
+    snapshot: dict[str, Any] | None = None,
+    index: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    root = root or ROOT
+    snap = snapshot or build_runtime_snapshot(root, runtime_roots)
+    prev_entry = (index or {}).get("sources", {}).get(source_rel)
+    report = scan_heritage_source(source_rel, root=root, runtime_roots=runtime_roots, data_exts=data_exts, snapshot=snap, prev_source_entry=prev_entry)
+    src_root, dst_root = root / source_rel, root / dest_rel
+    copied_py, copied_data, skipped_match, refused_overwrite = 0, 0, 0, 0
+    for entry in report["py_entries"]:
+        if only_missing_or_divergent and entry["status"] in ("EXACT_SHA_IN_RUNTIME", "NORM_MATCH_IN_RUNTIME"):
+            skipped_match += 1
+            continue
+        src_f, out_f = root / entry["path"], dst_root / (root / entry["path"]).relative_to(src_root)
+        if out_f.exists() and _norm_sha256(out_f.read_bytes()) != entry["norm_sha256"]:
+            refused_overwrite += 1
+            continue
+        out_f.parent.mkdir(parents=True, exist_ok=True)
+        out_bytes = _normalized_text(src_f.read_bytes()).encode("utf-8")
+        out_f.write_bytes(out_bytes)
+        _register_in_snapshot(snap, str(out_f.relative_to(root)).replace("\\", "/"), out_bytes)
+        copied_py += 1
+    if copied_py > 0:
+        dst_root.mkdir(parents=True, exist_ok=True)
+        for sub in [dst_root] + [d for d in dst_root.rglob("*") if d.is_dir()]:
+            init = sub / "__init__.py"
+            if not init.exists():
+                init.write_text("# Reunified historical heritage package.\n", encoding="utf-8")
+    if include_data:
+        for d_entry in report["data_entries"]:
+            src_d, out_d = root / d_entry["path"], dst_root / (root / d_entry["path"]).relative_to(src_root)
+            if out_d.exists() and _sha256_bytes(out_d.read_bytes()) != d_entry["sha256"]:
+                refused_overwrite += 1
+                continue
+            out_d.parent.mkdir(parents=True, exist_ok=True)
+            out_d.write_bytes(src_d.read_bytes())
+            copied_data += 1
+    if index is not None:
+        index["sources"][source_rel] = report
+        index.setdefault("completed_batches", {})[source_rel] = dest_rel
+        index["inter_pack_candidate_links"] = compute_inter_pack_candidates(index)
+        index["provenance_by_norm_sha_count"] = len(compute_provenance_map(index))
+        index["provenance_by_norm_sha"] = compute_provenance_map(index)
+    return {
+        "copied_py": copied_py, "copied_data": copied_data, "skipped_match": skipped_match,
+        "refused_overwrite": refused_overwrite, "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "dest": dest_rel,
+    }
+
+
+def _load_index(index_path: Path = INDEX_PATH) -> dict[str, Any]:
+    if index_path.exists():
+        idx = json.loads(index_path.read_text(encoding="utf-8"))
+        idx["schema"] = "F10_RF_HERITAGE_INDEX_V4"
+        return idx
+    return {"schema": "F10_RF_HERITAGE_INDEX_V4", "sources": {}, "completed_batches": {}}
+
+
+def _save_index(idx: dict[str, Any], index_path: Path = INDEX_PATH) -> None:
+    index_path.write_text(json.dumps(idx, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "scan"
+    idx = _load_index()
+    snap = build_runtime_snapshot()
+    if cmd == "scan":
+        rep = scan_heritage_source(sys.argv[2], snapshot=snap, prev_source_entry=idx["sources"].get(sys.argv[2]))
+        idx["sources"][sys.argv[2]] = rep
+        idx["inter_pack_candidate_links"] = compute_inter_pack_candidates(idx)
+        idx["provenance_by_norm_sha"] = compute_provenance_map(idx)
+        _save_index(idx)
+        print(json.dumps({"snapshot_ms": snap["snapshot_elapsed_ms"], **rep["counts"]}, ensure_ascii=False))
+    elif cmd == "copy":
+        res = copy_faithful_batch(sys.argv[2], sys.argv[3], snapshot=snap, index=idx)
+        _save_index(idx)
+        print(json.dumps({"snapshot_ms": snap["snapshot_elapsed_ms"], **res}, ensure_ascii=False))
+    elif cmd == "batch-copy":
+        pairs = [arg.split("=", 1) for arg in sys.argv[2:]]
+        results = [copy_faithful_batch(s, d, snapshot=snap, index=idx) for s, d in pairs]
+        _save_index(idx)
+        print(json.dumps({"snapshot_ms": snap["snapshot_elapsed_ms"], "batches": len(results), "copied_py": sum(r["copied_py"] for r in results), "copied_data": sum(r["copied_data"] for r in results), "skipped_match": sum(r["skipped_match"] for r in results), "refused_overwrite": sum(r["refused_overwrite"] for r in results), "inter_pack_links": len(idx.get("inter_pack_candidate_links", []))}, ensure_ascii=False))

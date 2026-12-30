@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "F10_RF_HERITAGE_INDEX_V4",
+  "type": "object",
+  "required": ["schema", "sources"],
+  "properties": {
+    "schema": {"type": "string", "const": "F10_RF_HERITAGE_INDEX_V4"},
+    "sources": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["source", "counts", "py_entries", "data_entries"],
+        "properties": {
+          "source": {"type": "string"},
+          "counts": {"type": "object"},
+          "py_entries": {"type": "array"},
+          "data_entries": {"type": "array"},
+          "candidate_links": {"type": "array"}
+        }
+      }
+    },
+    "completed_batches": {"type": "object", "additionalProperties": {"type": "string"}},
+    "inter_pack_candidate_links": {"type": "array"},
+    "provenance_by_norm_sha_count": {"type": "integer"},
+    "provenance_by_norm_sha": {"type": "object"}
+  }
+}

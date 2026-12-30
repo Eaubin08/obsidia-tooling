@@ -1,0 +1,25 @@
+"""obsidia-tooling — Generic heritage indexing, AST/SHA-256 comparison & batch copy core."""
+from obsidia_tooling.heritage import (
+    AST_CACHE_VERSION,
+    ast_structural_summary,
+    build_runtime_snapshot,
+    classify_dependencies,
+    compute_inter_pack_candidates,
+    compute_provenance_map,
+    copy_faithful_batch,
+    scan_heritage_source,
+)
+
+__version__ = "0.4.0"
+
+__all__ = [
+    "AST_CACHE_VERSION",
+    "__version__",
+    "ast_structural_summary",
+    "build_runtime_snapshot",
+    "classify_dependencies",
+    "compute_inter_pack_candidates",
+    "compute_provenance_map",
+    "copy_faithful_batch",
+    "scan_heritage_source",
+]

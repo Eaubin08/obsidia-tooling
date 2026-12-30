@@ -1,0 +1,9 @@
+{
+  "project": "brody-f10-rf-example",
+  "index_path": "F10_RF_HERITAGE_INDEX.json",
+  "runtime_roots": ["brody", "app", "apps", "periphery", "translator"],
+  "data_exts": [
+    ".json", ".jsonl", ".csv", ".tsv", ".sqlite", ".sqlite3", ".db",
+    ".txt", ".md", ".gz", ".yaml", ".yml", ".toml", ".npy", ".npz", ".pkl", ".mat"
+  ]
+}

@@ -1,0 +1,43 @@
+"""Synthetic unit tests for obsidia_tooling.heritage (extracted from Brody F10_RF V4)."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from obsidia_tooling import heritage
+
+
+def test_norm_sha_distinguishes_crlf_and_bom(tmp_path: Path) -> None:
+    (tmp_path / "rt").mkdir()
+    (tmp_path / "rt" / "mod.py").write_bytes(b"def f():\n    return 42\n")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "mod.py").write_bytes(b"\xef\xbb\xbfdef f():\r\n    return 42\r\n")
+    (tmp_path / "src" / "new_mod.py").write_bytes(b"from rt import mod\ndef g():\n    return mod.f()\n")
+    (tmp_path / "src" / "data.json").write_text('{"ok": true}\n', encoding="utf-8")
+
+    snap = heritage.build_runtime_snapshot(root=tmp_path, runtime_roots=("rt",))
+    rep = heritage.scan_heritage_source("src", root=tmp_path, runtime_roots=("rt",), snapshot=snap)
+    by_name = {e["name"]: e for e in rep["py_entries"]}
+
+    assert by_name["mod.py"]["status"] == "NORM_MATCH_IN_RUNTIME"
+    assert by_name["new_mod.py"]["status"] == "MISSING_FROM_RUNTIME"
+    assert "f" in by_name["new_mod.py"]["calls"]
+    assert rep["counts"]["associated_data_files"] == 1
+
+
+def test_no_overwrite_guard_and_provenance(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(heritage, "ROOT", tmp_path)
+    (tmp_path / "rt").mkdir()
+    (tmp_path / "dst").mkdir()
+    (tmp_path / "dst" / "a.py").write_text("x = 1\n", encoding="utf-8")
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "a.py").write_text("x = 2\n", encoding="utf-8")
+    (tmp_path / "src" / "b.py").write_text("y = 3\n", encoding="utf-8")
+
+    idx: dict = {"schema": "F10_RF_HERITAGE_INDEX_V4", "sources": {}, "completed_batches": {}}
+    snap = heritage.build_runtime_snapshot(root=tmp_path, runtime_roots=("rt",))
+    res = heritage.copy_faithful_batch("src", "dst", snapshot=snap, index=idx)
+
+    assert res["refused_overwrite"] == 1
+    assert res["copied_py"] == 1
+    assert (tmp_path / "dst" / "a.py").read_text(encoding="utf-8") == "x = 1\n"
+    assert idx["provenance_by_norm_sha_count"] == 2
