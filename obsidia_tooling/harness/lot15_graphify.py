@@ -7,7 +7,10 @@ from typing import Any
 
 import obsidia_tooling as ot
 
-from moteur.storage import canonical_hash, utc_now
+try:
+    from obsidia_tooling.harness.storage import canonical_hash, utc_now
+except ImportError:  # pragma: no cover
+    from moteur.storage import canonical_hash, utc_now
 
 
 def build_patrimonial_graph(

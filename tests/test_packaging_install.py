@@ -17,5 +17,6 @@ def test_pyproject_declares_only_obsidia_tooling_package() -> None:
         include=find_cfg["include"],
         exclude=find_cfg["exclude"],
     )
-    assert discovered == ["obsidia_tooling"]
+    assert "obsidia_tooling" in discovered and "obsidia_tooling.harness" in discovered
+    assert all(pkg == "obsidia_tooling" or pkg.startswith("obsidia_tooling.") for pkg in discovered)
     assert data["project"]["version"] == "0.4.8"
