@@ -686,7 +686,7 @@ def extract_attested_import_edges(
             tgt = mod_to_rel.get(imp)
             if tgt and tgt != src_rel and (src_rel, tgt) not in seen:
                 seen.add((src_rel, tgt))
-                edges.append({"from": src_rel, "to": tgt, "relation": "ATTESTED_IMPORT"})
+                edges.append({"source": src_rel, "target": tgt, "relation": "ATTESTED_IMPORT"})
     return edges
 
 

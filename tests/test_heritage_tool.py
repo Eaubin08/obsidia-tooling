@@ -82,4 +82,4 @@ def test_role_classification_and_non_silent_filter(tmp_path: Path) -> None:
     assert rep["status"] == "REPLAY_VERIFIED"
     (tmp_path / "rt" / "caller.py").write_text("import rt.mention\n", encoding="utf-8")
     edges = heritage.extract_attested_import_edges(root=tmp_path, runtime_roots=("rt",))
-    assert any(e["from"] == "rt/caller.py" and e["to"] == "rt/mention.py" for e in edges)
+    assert any(e["source"] == "rt/caller.py" and e["target"] == "rt/mention.py" for e in edges)
