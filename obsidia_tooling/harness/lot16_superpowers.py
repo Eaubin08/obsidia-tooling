@@ -43,17 +43,26 @@ def _canonical_hash(value: Any) -> str:
     ).hexdigest()
 
 
-def verify_tdd_cycle(*, red_exit_code: int, green_exit_code: int, red_command: str, green_command: str) -> dict[str, Any]:
-    """Vérifie mécaniquement la séquence TDD RED (échec initial) -> GREEN (succès après correction)."""
-    red_ok = isinstance(red_exit_code, int) and red_exit_code != 0 and bool(red_command.strip())
-    green_ok = isinstance(green_exit_code, int) and green_exit_code == 0 and bool(green_command.strip())
+def verify_tdd_cycle(
+    *,
+    red_exit_code: int,
+    green_exit_code: int,
+    red_command: str,
+    green_command: str,
+    red_observed_output: str = "",
+    green_observed_output: str = "",
+) -> dict[str, Any]:
+    """Distingue déclaration TDD et observation réelle RED (échec) -> GREEN (succès)."""
+    red_ok = isinstance(red_exit_code, int) and red_exit_code != 0 and bool(red_command.strip()) and bool(red_observed_output.strip())
+    green_ok = isinstance(green_exit_code, int) and green_exit_code == 0 and bool(green_command.strip()) and bool(green_observed_output.strip())
     passed = red_ok and green_ok
     return {
         "gate": "tdd_red_green",
         "passed": passed,
+        "evidence_mode": "OBSERVED_EXECUTION" if passed else "DECLARATION_ONLY_OR_INCOMPLETE",
         "red_observed": red_ok,
         "green_observed": green_ok,
-        "reason": "tdd_cycle_verified" if passed else "missing_red_or_green_evidence",
+        "reason": "tdd_cycle_verified" if passed else "missing_observed_red_or_green_evidence",
         "llm_calls": 0,
     }
 

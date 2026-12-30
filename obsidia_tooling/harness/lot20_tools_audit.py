@@ -4,19 +4,27 @@ from __future__ import annotations
 from typing import Any
 
 
+ALLOWED_LICENSES = {"MIT", "Apache-2.0", "BSD-3-Clause", "BSD-2-Clause", "ISC"}
+
+
 def evaluate_tool_justification(candidate: dict[str, Any]) -> dict[str, Any]:
-    """Décide mécaniquement si un outil externe est justifié (lacune démontrée + licence/portabilité/déterminisme)."""
+    """Qualifie licence, portabilité Windows, déterminisme et lacune réelle avant adoption isolée."""
     gap = bool(candidate.get("demonstrated_gap"))
     covered_natively = bool(candidate.get("covered_by_native"))
     portable = bool(candidate.get("portable_windows", True))
     deterministic = bool(candidate.get("supports_deterministic_mode", False))
-    accepted = gap and not covered_natively and portable
+    license_spdx = str(candidate.get("license_spdx", "UNKNOWN"))
+    license_ok = license_spdx in ALLOWED_LICENSES
+    accepted = gap and not covered_natively and portable and license_ok
     return {
         "schema": "lot20/tool-evaluation/1",
         "name": candidate.get("name"),
-        "decision": "ADOPT_ISOLATED" if accepted else "REJECT_OR_DEFER",
+        "license_spdx": license_spdx,
+        "license_compatible": license_ok,
+        "portable_windows": portable,
         "deterministic": deterministic,
-        "reason": "demonstrated_gap_and_portable" if accepted else "no_unmet_gap_or_native_already_covers",
+        "decision": "ADOPT_ISOLATED" if accepted else "REJECT_OR_DEFER",
+        "reason": "demonstrated_gap_portable_licensed" if accepted else "unmet_gap_license_or_portability",
         "llm_calls": 0,
     }
 

@@ -27,19 +27,33 @@ def declare_machine_profile(*, runtime_root: pathlib.Path) -> dict[str, Any]:
     }
 
 
+def _is_link_or_junction(path: pathlib.Path) -> bool:
+    is_junction = getattr(os.path, "isjunction", None)
+    return path.is_symlink() or (bool(is_junction(path)) if callable(is_junction) else False)
+
+
 def build_safe_sync_manifest(root: pathlib.Path, *, config_globs: tuple[str, ...] = ("*.json", "*.toml")) -> dict[str, Any]:
-    """Construit un manifeste SHA-256 portable en excluant secrets, .venv et configurations globales."""
+    """Construit un manifeste SHA-256 portable en bloquant symlinks, jonctions Windows, secrets et configs globales."""
     entries: dict[str, str] = {}
     excluded: list[str] = []
+    blocked_links: list[str] = []
     for pattern in config_globs:
         for p in sorted(root.glob(pattern)):
+            if _is_link_or_junction(p):
+                blocked_links.append(p.name)
+                continue
             if not p.is_file():
                 continue
-            if any(part.lower() in EXCLUDED_NAMES or "secret" in part.lower() or "token" in part.lower() for part in p.parts):
+            if any(part.lower() in EXCLUDED_NAMES or "secret" in part.lower() or "token" in part.lower() or part.lower().startswith(".env") for part in p.parts):
                 excluded.append(p.name)
                 continue
             entries[p.name] = hashlib.sha256(p.read_bytes()).hexdigest()
-    return {"schema": "lot23/sync-manifest/1", "entries": entries, "excluded_sensitive": excluded}
+    return {
+        "schema": "lot23/sync-manifest/1",
+        "entries": entries,
+        "excluded_sensitive": excluded,
+        "blocked_links_and_junctions": blocked_links,
+    }
 
 
 def detect_config_drift(*, baseline: dict[str, str], current: dict[str, str]) -> dict[str, Any]:

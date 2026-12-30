@@ -41,8 +41,9 @@ def evaluate_yagni_complexity(
     max_lines: int = 300,
     max_function_lines: int = 80,
     protected_names: set[str] | None = None,
+    behavior_preserved: bool | None = None,
 ) -> dict[str, Any]:
-    """Analyse AST déterministe : complexité, fonctions longues, préservation des symboles protégés."""
+    """Analyse AST déterministe : complexité, symboles protégés et exigence de preuve de préservation."""
     protected = protected_names or set()
     tree = ast.parse(source_code)
     lines = source_code.splitlines()
@@ -65,7 +66,9 @@ def evaluate_yagni_complexity(
         "oversized_file": oversized,
         "long_functions": long_functions,
         "protected_preserved": sorted(set(protected_preserved)),
-        "simplification_safe": True,
+        "behavior_preserved": behavior_preserved,
+        "simplification_safe": behavior_preserved is True,
+        "reason": "behavior_preservation_verified" if behavior_preserved is True else "functional_preservation_unproven",
         "llm_calls": 0,
     }
 

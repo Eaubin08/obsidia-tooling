@@ -17,11 +17,23 @@ from obsidia_tooling.harness.lot23_machine_sync import build_safe_sync_manifest,
 
 class Native06Lot16To23(unittest.TestCase):
     def test_autonomous_lot16_to_23_capabilities(self) -> None:
-        self.assertTrue(verify_tdd_cycle(red_exit_code=1, green_exit_code=0, red_command="pytest", green_command="pytest")["passed"])
+        self.assertTrue(
+            verify_tdd_cycle(
+                red_exit_code=1,
+                green_exit_code=0,
+                red_command="pytest",
+                green_command="pytest",
+                red_observed_output="FAILED 1",
+                green_observed_output="1 passed",
+            )["passed"]
+        )
+        self.assertFalse(verify_tdd_cycle(red_exit_code=1, green_exit_code=0, red_command="pytest", green_command="pytest")["passed"])
         self.assertTrue(verify_completion_evidence(command="pytest", exit_code=0, passed_count=1, failed_count=0)["passed"])
-        self.assertTrue(evaluate_yagni_complexity("def oracle_a():\n    return 1\n")["simplification_safe"])
+        self.assertFalse(evaluate_yagni_complexity("def oracle_a():\n    return 1\n")["simplification_safe"])
+        self.assertTrue(evaluate_yagni_complexity("def oracle_a():\n    return 1\n", behavior_preserved=True)["simplification_safe"])
         self.assertTrue(verify_behavior_preserved(before_outputs=[1], after_outputs=[1])["preserved"])
-        self.assertEqual(evaluate_tool_justification({"name": "x", "demonstrated_gap": False})["decision"], "REJECT_OR_DEFER")
+        self.assertEqual(evaluate_tool_justification({"name": "x", "demonstrated_gap": False, "license_spdx": "MIT"})["decision"], "REJECT_OR_DEFER")
+        self.assertEqual(select_execution_tier(deterministic_available=False, native_specialized_available=False, local_model_available=False, remaining_quota_pct=None)["decision"], "HOLD_UNKNOWN_TELEMETRY")
         self.assertEqual(select_execution_tier(deterministic_available=False, native_specialized_available=False, local_model_available=False, remaining_quota_pct=7.0)["decision"], "HOLD_RESERVE_8PCT")
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)

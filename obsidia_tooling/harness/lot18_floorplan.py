@@ -15,7 +15,12 @@ SECRET_LINE_RE = re.compile(r"(?:api[_-]?key|secret|password|token)\s*=\s*['\"](
 ROUTE_RE = re.compile(r"@(?:app|router)\.(get|post|put|delete|patch)\(\s*['\"]([^'\"]+)['\"]")
 
 
-def build_architecture_floorplan(root: pathlib.Path, *, include_dirs: tuple[str, ...] = ("moteur", "adaptateurs")) -> dict[str, Any]:
+def build_architecture_floorplan(
+    root: pathlib.Path,
+    *,
+    include_dirs: tuple[str, ...] = ("moteur", "adaptateurs"),
+    attested_relations: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """Cartographie déterministe des composants, routes exposées et hygiène (sans appel LLM)."""
     components: list[dict[str, Any]] = []
     routes: list[dict[str, Any]] = []
@@ -35,17 +40,27 @@ def build_architecture_floorplan(root: pathlib.Path, *, include_dirs: tuple[str,
             for idx, line in enumerate(lines, 1):
                 rm = ROUTE_RE.search(line)
                 if rm:
-                    routes.append({"path": rel, "line": idx, "method": rm.group(1).upper(), "route": rm.group(2)})
+                    routes.append({
+                        "path": rel,
+                        "line": idx,
+                        "method": rm.group(1).upper(),
+                        "route": rm.group(2),
+                        "attestation_status": "CANDIDATE_NOT_ATTESTED",
+                    })
                 sm = SECRET_LINE_RE.search(line)
                 if sm and "example" not in line.lower() and "placeholder" not in line.lower():
                     hygiene_warnings.append({"kind": "potential_secret", "path": rel, "line": idx, "masked": sm.group(1)[:3] + "***"})
 
+    attested = list(attested_relations or [])
     return {
         "schema": "lot18/floorplan-map/1",
         "tool_ref": FLOORPLAN_REF,
         "component_count": len(components),
         "route_count": len(routes),
         "hygiene_warning_count": len(hygiene_warnings),
+        "structural_nodes": components,
+        "candidate_relations": routes,
+        "attested_functional_relations": attested,
         "components": components,
         "routes": routes,
         "hygiene_warnings": hygiene_warnings,

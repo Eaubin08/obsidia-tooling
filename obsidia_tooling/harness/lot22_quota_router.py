@@ -13,8 +13,10 @@ def select_execution_tier(
     local_model_available: bool,
     remaining_quota_pct: float | None,
     min_reserve_pct: float = 8.0,
+    cloud_policy: str = "DENY_ON_UNKNOWN",
+    cloud_authority_override: bool = False,
 ) -> dict[str, Any]:
-    """Choisit le niveau d'exécution selon la hiérarchie LOT22 et la réserve de 8 %."""
+    """Choisit le niveau d'exécution : aucune autorisation cloud implicite si télémétrie UNKNOWN."""
     quota_status = "UNKNOWN" if remaining_quota_pct is None else (
         "RESERVE_REACHED" if remaining_quota_pct <= min_reserve_pct else "AVAILABLE"
     )
@@ -24,7 +26,11 @@ def select_execution_tier(
         return {"tier": "specialized_native", "allowed": True, "quota_status": quota_status, "llm_calls": 0}
     if local_model_available:
         return {"tier": "local_model", "allowed": True, "quota_status": quota_status, "llm_calls": 1}
-    if remaining_quota_pct is not None and remaining_quota_pct <= min_reserve_pct:
+    if remaining_quota_pct is None:
+        if cloud_authority_override and cloud_policy == "ALLOW_WITH_AUTHORITY":
+            return {"tier": "cloud_llm", "allowed": True, "decision": "ALLOW_EXPLICIT_AUTHORITY_OVERRIDE", "quota_status": "UNKNOWN"}
+        return {"tier": "cloud_llm", "allowed": False, "decision": "HOLD_UNKNOWN_TELEMETRY", "quota_status": "UNKNOWN"}
+    if remaining_quota_pct <= min_reserve_pct:
         return {
             "tier": "cloud_llm",
             "allowed": False,
@@ -36,5 +42,5 @@ def select_execution_tier(
         "tier": "cloud_llm",
         "allowed": True,
         "quota_status": quota_status,
-        "remaining_quota_pct": remaining_quota_pct if remaining_quota_pct is not None else "UNKNOWN",
+        "remaining_quota_pct": remaining_quota_pct,
     }
