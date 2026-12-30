@@ -75,8 +75,12 @@ def ast_structural_summary(text: str) -> dict[str, Any]:
         elif isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name):
                 calls.add(node.func.id)
+                if node.func.id == "import_module" and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                    imported_modules.add(node.args[0].value)
             elif isinstance(node.func, ast.Attribute):
                 calls.add(node.func.attr)
+                if node.func.attr == "import_module" and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                    imported_modules.add(node.args[0].value)
     return {
         "ast_version": AST_CACHE_VERSION,
         "classes": classes,
@@ -520,8 +524,12 @@ def _extract_ast_relations(tree: ast.AST) -> dict[str, Any]:
         elif isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name):
                 calls.add(node.func.id)
+                if node.func.id == "import_module" and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                    imported_modules.add(node.args[0].value)
             elif isinstance(node.func, ast.Attribute):
                 calls.add(node.func.attr)
+                if node.func.attr == "import_module" and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                    imported_modules.add(node.args[0].value)
         elif isinstance(node, ast.Assign):
             for tgt in node.targets:
                 if isinstance(tgt, ast.Name) and tgt.id == "__all__" and isinstance(node.value, (ast.List, ast.Tuple)):
