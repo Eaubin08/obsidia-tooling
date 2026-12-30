@@ -1,0 +1,26 @@
+{
+  "schema": "obsidia.tooling.contribution.v1",
+  "source": "Eaubin08/obsidia-convergence",
+  "evidence_commit": "da060f8",
+  "evidence_path": "P1_SYNC/REPORTS/NATIVE05.json",
+  "status": "PROPOSED",
+  "candidates": [
+    {
+      "id": "P1-OPTIMISTIC-BRIDGE",
+      "description": "Generic versioned mutation adapter with validation before persistence and stale-version refusal",
+      "boundary": "Extract storage protocol only; no P1 authority or business state"
+    },
+    {
+      "id": "P1-SYNC-REPORT",
+      "description": "Git-based patch delivery and bounded structured result exchange including failures",
+      "boundary": "Explicit allowlist and public disclosure review; no automatic source publication"
+    },
+    {
+      "id": "P1-CONTRACT-PREFLIGHT",
+      "description": "Validate scenario parameters against historical contract enums before execution",
+      "boundary": "Generic schema validation; reuse existing validator"
+    }
+  ],
+  "automatic_merge": false,
+  "authority": "NONE"
+}
