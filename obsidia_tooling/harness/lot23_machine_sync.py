@@ -1,4 +1,4 @@
-"""Moteur LOT23 — Synchronisation dynamique des configurations machines (sans identité PC1/PC2 figée)."""
+"""Moteur LOT23 — Synchronisation dynamique des configurations machines (sans identité hôte figée)."""
 from __future__ import annotations
 
 import hashlib
