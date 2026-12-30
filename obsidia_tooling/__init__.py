@@ -13,9 +13,10 @@ from obsidia_tooling.heritage import (
     copy_faithful_batch,
     refresh_coverage_against_snapshot,
     scan_heritage_source,
+    verify_manifest_replay,
 )
 
-__version__ = "0.4.7"
+__version__ = "0.4.8"
 
 __all__ = [
     "AST_CACHE_VERSION",
@@ -32,4 +33,5 @@ __all__ = [
     "copy_faithful_batch",
     "refresh_coverage_against_snapshot",
     "scan_heritage_source",
+    "verify_manifest_replay",
 ]

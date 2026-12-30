@@ -265,6 +265,7 @@ def copy_faithful_batch(
     include_data: bool = True,
     only_missing_or_divergent: bool = True,
     exclude_roles: tuple[str, ...] | set[str] = (),
+    dry_run: bool = False,
     snapshot: dict[str, Any] | None = None,
     index: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -287,12 +288,13 @@ def copy_faithful_batch(
         if out_f.exists() and _norm_sha256(out_f.read_bytes()) != entry["norm_sha256"]:
             refused_overwrite += 1
             continue
-        out_f.parent.mkdir(parents=True, exist_ok=True)
         out_bytes = _normalized_text(src_f.read_bytes()).encode("utf-8")
-        out_f.write_bytes(out_bytes)
-        _register_in_snapshot(snap, str(out_f.relative_to(root)).replace("\\", "/"), out_bytes)
+        if not dry_run:
+            out_f.parent.mkdir(parents=True, exist_ok=True)
+            out_f.write_bytes(out_bytes)
+            _register_in_snapshot(snap, str(out_f.relative_to(root)).replace("\\", "/"), out_bytes)
         copied_py += 1
-    if copied_py > 0:
+    if copied_py > 0 and not dry_run:
         dst_root.mkdir(parents=True, exist_ok=True)
         for sub in [dst_root] + [d for d in dst_root.rglob("*") if d.is_dir()]:
             init = sub / "__init__.py"
@@ -304,16 +306,18 @@ def copy_faithful_batch(
             if out_d.exists() and _sha256_bytes(out_d.read_bytes()) != d_entry["sha256"]:
                 refused_overwrite += 1
                 continue
-            out_d.parent.mkdir(parents=True, exist_ok=True)
-            out_d.write_bytes(src_d.read_bytes())
+            if not dry_run:
+                out_d.parent.mkdir(parents=True, exist_ok=True)
+                out_d.write_bytes(src_d.read_bytes())
             copied_data += 1
-    if index is not None:
+    if index is not None and not dry_run:
         index["sources"][source_rel] = report
         index.setdefault("completed_batches", {})[source_rel] = dest_rel
         index["inter_pack_candidate_links"] = compute_inter_pack_candidates(index)
         index["provenance_by_norm_sha_count"] = len(compute_provenance_map(index))
         index["provenance_by_norm_sha"] = compute_provenance_map(index)
     return {
+        "dry_run": dry_run,
         "copied_py": copied_py, "copied_data": copied_data, "skipped_match": skipped_match,
         "skipped_filtered": skipped_filtered, "refused_overwrite": refused_overwrite,
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "dest": dest_rel,
@@ -623,6 +627,26 @@ def build_reunification_queue(
                 "active_callers": callers[:5], "state": base_state,
             })
     return {"total_items": len(items), "by_state": by_state, "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "items": items}
+
+
+def verify_manifest_replay(manifest: dict[str, str], *, root: Path | None = None) -> dict[str, Any]:
+    """Verify a {rel_path: expected_sha256} transfer manifest by deterministic replay hashing."""
+    root = root or ROOT
+    verified, mismatched, missing = 0, [], []
+    for rel, expected in manifest.items():
+        fp = root / rel
+        if not fp.is_file():
+            missing.append(rel)
+            continue
+        actual = _sha256_bytes(fp.read_bytes())
+        if actual != expected:
+            mismatched.append({"path": rel, "expected": expected, "actual": actual})
+        else:
+            verified += 1
+    return {
+        "status": "REPLAY_VERIFIED" if not mismatched and not missing else "REPLAY_MISMATCH",
+        "verified": verified, "mismatched": mismatched, "missing": missing,
+    }
 
 
 def _load_index(index_path: Path = INDEX_PATH) -> dict[str, Any]:

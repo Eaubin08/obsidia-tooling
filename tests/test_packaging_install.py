@@ -18,4 +18,4 @@ def test_pyproject_declares_only_obsidia_tooling_package() -> None:
         exclude=find_cfg["exclude"],
     )
     assert discovered == ["obsidia_tooling"]
-    assert data["project"]["version"] == "0.4.7"
+    assert data["project"]["version"] == "0.4.8"
