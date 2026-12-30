@@ -1,13 +1,23 @@
 """Moteur de graphe patrimonial et structurel LOT15 (Graphify) — sans duplication d'obsidia-tooling."""
 from __future__ import annotations
 
+import datetime
+import hashlib
+import json
 import pathlib
 from collections import defaultdict, deque
 from typing import Any
 
 import obsidia_tooling as ot
 
-from moteur.storage import canonical_hash, utc_now
+
+def _utc_now() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat()
+
+
+def _canonical_hash(value: Any) -> str:
+    payload = json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def build_patrimonial_graph(
@@ -73,7 +83,7 @@ def build_patrimonial_graph(
 
     graph = {
         "schema": "lot15/patrimonial-graph/1",
-        "built_at": utc_now(),
+        "built_at": _utc_now(),
         "source_rel": source_rel,
         "categories": ["CAT28", "CAT29", "CAT31", "CAT33", "CAT34", "CAT35", "CAT36", "CAT37"],
         "node_count": len(nodes),
@@ -83,7 +93,7 @@ def build_patrimonial_graph(
         "metrics": compute_graph_metrics(nodes, edges),
         "llm_calls": 0,
     }
-    graph["graph_signature_sha256"] = canonical_hash({"nodes": sorted(nodes.keys()), "edge_count": len(edges)})
+    graph["graph_signature_sha256"] = _canonical_hash({"nodes": sorted(nodes.keys()), "edge_count": len(edges)})
     return graph
 
 
