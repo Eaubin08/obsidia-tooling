@@ -9,10 +9,11 @@ from obsidia_tooling.heritage import (
     compute_inter_pack_candidates,
     compute_provenance_map,
     copy_faithful_batch,
+    refresh_coverage_against_snapshot,
     scan_heritage_source,
 )
 
-__version__ = "0.4.3"
+__version__ = "0.4.4"
 
 __all__ = [
     "AST_CACHE_VERSION",
@@ -25,5 +26,6 @@ __all__ = [
     "compute_inter_pack_candidates",
     "compute_provenance_map",
     "copy_faithful_batch",
+    "refresh_coverage_against_snapshot",
     "scan_heritage_source",
 ]

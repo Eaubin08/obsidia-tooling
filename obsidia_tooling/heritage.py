@@ -385,6 +385,55 @@ def compute_heritage_coverage_report(
     }
 
 
+def refresh_coverage_against_snapshot(
+    index: dict[str, Any],
+    snapshot: dict[str, Any],
+    *,
+    exclude_roles: tuple[str, ...] | set[str] = ("THIRD_PARTY_ENV", "CACHE_OR_GENERATED"),
+) -> dict[str, Any]:
+    """Recompute live post-restitution coverage and deduplicated unique-content gaps without re-reading sources."""
+    by_sha = snapshot.get("by_sha", {})
+    by_nsha = snapshot.get("by_norm_sha", {})
+    by_name = snapshot.get("by_name", {})
+    excluded_set = set(exclude_roles)
+    pre_counts: dict[str, int] = {}
+    live_counts: dict[str, int] = {}
+    unique_live: dict[str, str] = {}
+    excluded_unique: set[str] = set()
+    missing_samples: list[dict[str, str]] = []
+    for src_key, rep in index.get("sources", {}).items():
+        for e in rep.get("py_entries", []):
+            pre_st = e.get("status", "UNKNOWN")
+            pre_counts[pre_st] = pre_counts.get(pre_st, 0) + 1
+            sha, nsha, name = e.get("sha256", ""), e.get("norm_sha256", ""), e.get("name", "")
+            live_st = (
+                "EXACT_SHA_IN_RUNTIME" if sha in by_sha else
+                "NORM_MATCH_IN_RUNTIME" if nsha in by_nsha else
+                "SAME_NAME_DIVERGENT" if name in by_name else
+                "MISSING_FROM_RUNTIME"
+            )
+            live_counts[live_st] = live_counts.get(live_st, 0) + 1
+            if e.get("role") in excluded_set:
+                if nsha:
+                    excluded_unique.add(nsha)
+                continue
+            if nsha and nsha not in unique_live:
+                unique_live[nsha] = live_st
+                if live_st == "MISSING_FROM_RUNTIME" and len(missing_samples) < 50:
+                    missing_samples.append({"source": src_key, "path": e["path"], "role": e.get("role", "PROJECT_SOURCE")})
+    u_counts: dict[str, int] = {}
+    for st in unique_live.values():
+        u_counts[st] = u_counts.get(st, 0) + 1
+    return {
+        "pre_restitution_status_counts": pre_counts,
+        "live_runtime_status_counts": live_counts,
+        "unique_norm_sha_total_non_excluded": len(unique_live),
+        "unique_norm_sha_excluded_roles": len(excluded_unique),
+        "unique_norm_sha_live_status_counts": u_counts,
+        "missing_non_excluded_samples": missing_samples,
+    }
+
+
 def _load_index(index_path: Path = INDEX_PATH) -> dict[str, Any]:
     if index_path.exists():
         idx = json.loads(index_path.read_text(encoding="utf-8"))

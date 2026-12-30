@@ -60,3 +60,6 @@ def test_role_classification_and_non_silent_filter(tmp_path: Path) -> None:
     assert cov["indexed_sources"] == 1
     assert cov["storage_metrics"]["third_party_bytes"] > 0
     assert cov["pending_unindexed_dirs"] == ["cand/pending_dir"]
+    live = heritage.refresh_coverage_against_snapshot(idx, snap)
+    assert live["unique_norm_sha_excluded_roles"] == 1
+    assert live["unique_norm_sha_live_status_counts"]["NORM_MATCH_IN_RUNTIME"] >= 1
