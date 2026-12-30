@@ -496,6 +496,37 @@ def analyze_structural_reunification(
     }
 
 
+def _extract_ast_relations(tree: ast.AST) -> dict[str, Any]:
+    """Extract qualified imports, aliases, __all__ exports, and call targets from an AST."""
+    imported_modules: set[str] = set()
+    imported_symbols: dict[str, str] = {}
+    calls: set[str] = set()
+    exports: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                imported_modules.add(a.name)
+                imported_symbols[a.asname or a.name.split(".")[0]] = a.name
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            if mod:
+                imported_modules.add(mod)
+            for a in node.names:
+                imported_symbols[a.asname or a.name] = f"{mod}.{a.name}" if mod else a.name
+        elif isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                calls.add(node.func.id)
+            elif isinstance(node.func, ast.Attribute):
+                calls.add(node.func.attr)
+        elif isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name) and tgt.id == "__all__" and isinstance(node.value, (ast.List, ast.Tuple)):
+                    for elt in node.value.elts:
+                        if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                            exports.add(elt.value)
+    return {"imported_modules": imported_modules, "imported_symbols": imported_symbols, "calls": calls, "exports": exports}
+
+
 def build_reunification_queue(
     *,
     root: Path | None = None,
@@ -507,13 +538,12 @@ def build_reunification_queue(
     already_queued_sources: set[str] | tuple[str, ...] = (),
     classifier: Any = None,
 ) -> dict[str, Any]:
-    """Build a persistent deduplicated reunification queue with caller & body-divergence tracking."""
+    """Build a persistent deduplicated reunification queue with AST-resolved imports/calls & variant preservation."""
     t0 = time.perf_counter()
     root = root or ROOT
-    markers = set(heritage_markers)
-    already_set = set(already_queued_sources)
+    markers, already_set = set(heritage_markers), set(already_queued_sources)
     rt_defs: dict[str, set[str]] = {}
-    active_texts: dict[str, str] = {}
+    rt_relations: dict[str, dict[str, Any]] = {}
     for top in runtime_roots:
         tp = root / top
         if not tp.exists():
@@ -525,17 +555,16 @@ def build_reunification_queue(
             if set(rel.split("/")) & markers:
                 continue
             try:
-                txt = fp.read_text(encoding="utf-8-sig", errors="replace")
-                active_texts[rel] = txt
-                tree = ast.parse(txt)
+                tree = ast.parse(fp.read_text(encoding="utf-8-sig", errors="replace"))
             except (OSError, SyntaxError):
                 continue
+            rt_relations[rel] = _extract_ast_relations(tree)
             for n in tree.body:
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not n.name.startswith("_") and len(n.name) > 4:
                     rt_defs.setdefault(n.name, set()).add(hashlib.sha256(ast.dump(n).encode("utf-8")).hexdigest()[:16])
 
     items: list[dict[str, Any]] = []
-    seen_sigs: set[tuple[str, ...]] = set()
+    seen_variants: set[tuple[Any, ...]] = set()
     by_state: dict[str, int] = {}
     for hr in heritage_roots or runtime_roots:
         hp = root / hr
@@ -551,31 +580,46 @@ def build_reunification_queue(
                 tree = ast.parse(fp.read_text(encoding="utf-8-sig", errors="replace"))
             except (OSError, SyntaxError):
                 continue
-            absent, divergent = [], []
+            mod_name = rel[:-3].replace("/", ".")
+            absent, divergent, body_hashes, all_syms = [], [], [], []
             for n in tree.body:
                 if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not n.name.startswith("_") and not n.name.startswith("test_") and len(n.name) > 5:
+                    all_syms.append(n.name)
+                    bh = hashlib.sha256(ast.dump(n).encode("utf-8")).hexdigest()[:16]
+                    body_hashes.append(bh)
                     if n.name not in rt_defs:
                         absent.append(n.name)
-                    else:
-                        bh = hashlib.sha256(ast.dump(n).encode("utf-8")).hexdigest()[:16]
-                        if bh not in rt_defs[n.name]:
-                            divergent.append(n.name)
+                    elif bh not in rt_defs[n.name]:
+                        divergent.append(n.name)
             if len(absent) < min_absent_symbols and not divergent:
                 continue
-            sig_key = tuple(absent[:4]) if absent else (fp.stem, *divergent[:3])
-            if sig_key in seen_sigs:
+            variant_key = (tuple(absent[:4]), tuple(body_hashes[:4])) if absent else (fp.stem, tuple(divergent[:3]), tuple(body_hashes[:3]))
+            if variant_key in seen_variants:
                 continue
-            seen_sigs.add(sig_key)
-            callers = [k for k, v in active_texts.items() if fp.stem in v]
+            seen_variants.add(variant_key)
+            imported_by, exported_by, called_by = [], [], []
+            sym_set = set(all_syms)
+            for rt_path, rel_info in rt_relations.items():
+                mod_hit = any(m == mod_name or m.endswith("." + fp.stem) for m in rel_info["imported_modules"]) or any(v.startswith(mod_name) or f".{fp.stem}." in v for v in rel_info["imported_symbols"].values())
+                sym_call = bool(sym_set & rel_info["calls"])
+                if mod_hit:
+                    if rt_path.endswith("__init__.py") and (sym_set & rel_info["exports"] or not sym_set):
+                        exported_by.append(rt_path)
+                    else:
+                        imported_by.append(rt_path)
+                if mod_hit and sym_call:
+                    called_by.append(rt_path)
+            callers = sorted(set(imported_by + exported_by + called_by))
             if classifier is not None:
                 ens, owner, base_state = classifier(rel, callers)
             else:
                 ens, owner = hr, hr
-                base_state = "RUNTIME_CONNECTED" if any(not c.endswith("__init__.py") for c in callers) else ("EXPORTED" if callers else "SOURCE_PRESENT")
+                base_state = "RUNTIME_CONNECTED" if (called_by or imported_by) else ("EXPORTED" if exported_by else "SOURCE_PRESENT")
             by_state[base_state] = by_state.get(base_state, 0) + 1
             items.append({
-                "source": rel, "stem": fp.stem, "ensemble": ens, "native_owner": owner,
+                "source": rel, "stem": fp.stem, "module": mod_name, "ensemble": ens, "native_owner": owner,
                 "absent_symbols": absent[:15], "divergent_symbols": divergent[:15],
+                "imported_by": imported_by[:5], "exported_by": exported_by[:5], "called_by": called_by[:5],
                 "active_callers": callers[:5], "state": base_state,
             })
     return {"total_items": len(items), "by_state": by_state, "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "items": items}
