@@ -265,6 +265,7 @@ def copy_faithful_batch(
     include_data: bool = True,
     only_missing_or_divergent: bool = True,
     exclude_roles: tuple[str, ...] | set[str] = (),
+    dry_run: bool = False,
     snapshot: dict[str, Any] | None = None,
     index: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -287,12 +288,13 @@ def copy_faithful_batch(
         if out_f.exists() and _norm_sha256(out_f.read_bytes()) != entry["norm_sha256"]:
             refused_overwrite += 1
             continue
-        out_f.parent.mkdir(parents=True, exist_ok=True)
         out_bytes = _normalized_text(src_f.read_bytes()).encode("utf-8")
-        out_f.write_bytes(out_bytes)
-        _register_in_snapshot(snap, str(out_f.relative_to(root)).replace("\\", "/"), out_bytes)
+        if not dry_run:
+            out_f.parent.mkdir(parents=True, exist_ok=True)
+            out_f.write_bytes(out_bytes)
+            _register_in_snapshot(snap, str(out_f.relative_to(root)).replace("\\", "/"), out_bytes)
         copied_py += 1
-    if copied_py > 0:
+    if copied_py > 0 and not dry_run:
         dst_root.mkdir(parents=True, exist_ok=True)
         for sub in [dst_root] + [d for d in dst_root.rglob("*") if d.is_dir()]:
             init = sub / "__init__.py"
@@ -304,16 +306,18 @@ def copy_faithful_batch(
             if out_d.exists() and _sha256_bytes(out_d.read_bytes()) != d_entry["sha256"]:
                 refused_overwrite += 1
                 continue
-            out_d.parent.mkdir(parents=True, exist_ok=True)
-            out_d.write_bytes(src_d.read_bytes())
+            if not dry_run:
+                out_d.parent.mkdir(parents=True, exist_ok=True)
+                out_d.write_bytes(src_d.read_bytes())
             copied_data += 1
-    if index is not None:
+    if index is not None and not dry_run:
         index["sources"][source_rel] = report
         index.setdefault("completed_batches", {})[source_rel] = dest_rel
         index["inter_pack_candidate_links"] = compute_inter_pack_candidates(index)
         index["provenance_by_norm_sha_count"] = len(compute_provenance_map(index))
         index["provenance_by_norm_sha"] = compute_provenance_map(index)
     return {
+        "dry_run": dry_run,
         "copied_py": copied_py, "copied_data": copied_data, "skipped_match": skipped_match,
         "skipped_filtered": skipped_filtered, "refused_overwrite": refused_overwrite,
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "dest": dest_rel,
@@ -493,6 +497,155 @@ def analyze_structural_reunification(
         "absent_from_runtime_samples": sorted(absent_from_rt)[:sample_limit],
         "body_divergent_samples": sorted(body_divergent)[:sample_limit],
         "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+    }
+
+
+def _extract_ast_relations(tree: ast.AST) -> dict[str, Any]:
+    """Extract qualified imports, aliases, __all__ exports, and call targets from an AST."""
+    imported_modules: set[str] = set()
+    imported_symbols: dict[str, str] = {}
+    calls: set[str] = set()
+    exports: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                imported_modules.add(a.name)
+                imported_symbols[a.asname or a.name.split(".")[0]] = a.name
+        elif isinstance(node, ast.ImportFrom):
+            mod = node.module or ""
+            if mod:
+                imported_modules.add(mod)
+            for a in node.names:
+                imported_symbols[a.asname or a.name] = f"{mod}.{a.name}" if mod else a.name
+        elif isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name):
+                calls.add(node.func.id)
+            elif isinstance(node.func, ast.Attribute):
+                calls.add(node.func.attr)
+        elif isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name) and tgt.id == "__all__" and isinstance(node.value, (ast.List, ast.Tuple)):
+                    for elt in node.value.elts:
+                        if isinstance(elt, ast.Constant) and isinstance(elt.value, str):
+                            exports.add(elt.value)
+    return {"imported_modules": imported_modules, "imported_symbols": imported_symbols, "calls": calls, "exports": exports}
+
+
+def build_reunification_queue(
+    *,
+    root: Path | None = None,
+    runtime_roots: tuple[str, ...] = BRODY_RUNTIME_ROOTS,
+    heritage_roots: tuple[str, ...] = (),
+    heritage_markers: tuple[str, ...] = (),
+    exclude_paths_containing: tuple[str, ...] = ("__pycache__", "/backups/", "/site-packages/"),
+    min_absent_symbols: int = 1,
+    already_queued_sources: set[str] | tuple[str, ...] = (),
+    classifier: Any = None,
+) -> dict[str, Any]:
+    """Build a persistent deduplicated reunification queue with AST-resolved imports/calls & variant preservation."""
+    t0 = time.perf_counter()
+    root = root or ROOT
+    markers, already_set = set(heritage_markers), set(already_queued_sources)
+    rt_defs: dict[str, set[str]] = {}
+    rt_relations: dict[str, dict[str, Any]] = {}
+    for top in runtime_roots:
+        tp = root / top
+        if not tp.exists():
+            continue
+        for fp in tp.rglob("*.py"):
+            if "__pycache__" in fp.parts:
+                continue
+            rel = str(fp.relative_to(root)).replace("\\", "/")
+            if set(rel.split("/")) & markers:
+                continue
+            try:
+                tree = ast.parse(fp.read_text(encoding="utf-8-sig", errors="replace"))
+            except (OSError, SyntaxError):
+                continue
+            rt_relations[rel] = _extract_ast_relations(tree)
+            for n in tree.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not n.name.startswith("_") and len(n.name) > 4:
+                    rt_defs.setdefault(n.name, set()).add(hashlib.sha256(ast.dump(n).encode("utf-8")).hexdigest()[:16])
+
+    items: list[dict[str, Any]] = []
+    seen_variants: set[tuple[Any, ...]] = set()
+    by_state: dict[str, int] = {}
+    for hr in heritage_roots or runtime_roots:
+        hp = root / hr
+        if not hp.exists():
+            continue
+        for fp in sorted(hp.rglob("*.py")):
+            rel = str(fp.relative_to(root)).replace("\\", "/")
+            if rel in already_set or any(b in rel for b in exclude_paths_containing):
+                continue
+            if fp.name.startswith(("test_", "run_", "verify_", "audit_", "check_")):
+                continue
+            try:
+                tree = ast.parse(fp.read_text(encoding="utf-8-sig", errors="replace"))
+            except (OSError, SyntaxError):
+                continue
+            mod_name = rel[:-3].replace("/", ".")
+            absent, divergent, body_hashes, all_syms = [], [], [], []
+            for n in tree.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not n.name.startswith("_") and not n.name.startswith("test_") and len(n.name) > 5:
+                    all_syms.append(n.name)
+                    bh = hashlib.sha256(ast.dump(n).encode("utf-8")).hexdigest()[:16]
+                    body_hashes.append(bh)
+                    if n.name not in rt_defs:
+                        absent.append(n.name)
+                    elif bh not in rt_defs[n.name]:
+                        divergent.append(n.name)
+            if len(absent) < min_absent_symbols and not divergent:
+                continue
+            variant_key = (tuple(absent[:4]), tuple(body_hashes[:4])) if absent else (fp.stem, tuple(divergent[:3]), tuple(body_hashes[:3]))
+            if variant_key in seen_variants:
+                continue
+            seen_variants.add(variant_key)
+            imported_by, exported_by, called_by = [], [], []
+            sym_set = set(all_syms)
+            for rt_path, rel_info in rt_relations.items():
+                mod_hit = any(m == mod_name or m.endswith("." + fp.stem) for m in rel_info["imported_modules"]) or any(v.startswith(mod_name) or f".{fp.stem}." in v for v in rel_info["imported_symbols"].values())
+                sym_call = bool(sym_set & rel_info["calls"])
+                if mod_hit:
+                    if rt_path.endswith("__init__.py") and (sym_set & rel_info["exports"] or not sym_set):
+                        exported_by.append(rt_path)
+                    else:
+                        imported_by.append(rt_path)
+                if mod_hit and sym_call:
+                    called_by.append(rt_path)
+            callers = sorted(set(imported_by + exported_by + called_by))
+            if classifier is not None:
+                ens, owner, base_state = classifier(rel, callers)
+            else:
+                ens, owner = hr, hr
+                base_state = "RUNTIME_CONNECTED" if (called_by or imported_by) else ("EXPORTED" if exported_by else "SOURCE_PRESENT")
+            by_state[base_state] = by_state.get(base_state, 0) + 1
+            items.append({
+                "source": rel, "stem": fp.stem, "module": mod_name, "ensemble": ens, "native_owner": owner,
+                "absent_symbols": absent[:15], "divergent_symbols": divergent[:15],
+                "imported_by": imported_by[:5], "exported_by": exported_by[:5], "called_by": called_by[:5],
+                "active_callers": callers[:5], "state": base_state,
+            })
+    return {"total_items": len(items), "by_state": by_state, "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "items": items}
+
+
+def verify_manifest_replay(manifest: dict[str, str], *, root: Path | None = None) -> dict[str, Any]:
+    """Verify a {rel_path: expected_sha256} transfer manifest by deterministic replay hashing."""
+    root = root or ROOT
+    verified, mismatched, missing = 0, [], []
+    for rel, expected in manifest.items():
+        fp = root / rel
+        if not fp.is_file():
+            missing.append(rel)
+            continue
+        actual = _sha256_bytes(fp.read_bytes())
+        if actual != expected:
+            mismatched.append({"path": rel, "expected": expected, "actual": actual})
+        else:
+            verified += 1
+    return {
+        "status": "REPLAY_VERIFIED" if not mismatched and not missing else "REPLAY_MISMATCH",
+        "verified": verified, "mismatched": mismatched, "missing": missing,
     }
 
 

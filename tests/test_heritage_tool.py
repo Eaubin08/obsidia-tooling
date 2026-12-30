@@ -67,3 +67,16 @@ def test_role_classification_and_non_silent_filter(tmp_path: Path) -> None:
     (tmp_path / "rt" / "hg" / "eng.py").write_text("def legacy_fn(x):\n    return x + 1\n", encoding="utf-8")
     struct = heritage.analyze_structural_reunification(root=tmp_path, runtime_roots=("rt",), heritage_markers=("hg",))
     assert "legacy_fn" in struct["absent_from_runtime_samples"]
+    rq = heritage.build_reunification_queue(root=tmp_path, runtime_roots=("rt",), heritage_roots=("rt/hg",), heritage_markers=("hg",))
+    assert rq["total_items"] == 1
+    assert rq["items"][0]["state"] == "SOURCE_PRESENT"
+    # False-positive comment mention must NOT mark as RUNTIME_CONNECTED; divergent variant must be preserved
+    (tmp_path / "rt" / "mention.py").write_text("# comment mentioning eng\n", encoding="utf-8")
+    (tmp_path / "rt" / "hg" / "eng_v2.py").write_text("def legacy_fn(x):\n    return x + 2\n", encoding="utf-8")
+    rq2 = heritage.build_reunification_queue(root=tmp_path, runtime_roots=("rt",), heritage_roots=("rt/hg",), heritage_markers=("hg",))
+    assert rq2["total_items"] == 2
+    assert all(i["state"] == "SOURCE_PRESENT" for i in rq2["items"])
+    dr = heritage.copy_faithful_batch("src", "dst_dry", root=tmp_path, runtime_roots=("rt",), dry_run=True, snapshot=snap)
+    assert dr["dry_run"] is True and not (tmp_path / "dst_dry").exists()
+    rep = heritage.verify_manifest_replay({"src/own.py": heritage._sha256_bytes((tmp_path / "src" / "own.py").read_bytes())}, root=tmp_path)
+    assert rep["status"] == "REPLAY_VERIFIED"
