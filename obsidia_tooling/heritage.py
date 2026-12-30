@@ -434,6 +434,68 @@ def refresh_coverage_against_snapshot(
     }
 
 
+def analyze_structural_reunification(
+    *,
+    root: Path | None = None,
+    runtime_roots: tuple[str, ...] = BRODY_RUNTIME_ROOTS,
+    heritage_markers: tuple[str, ...] = (),
+    sample_limit: int = 50,
+) -> dict[str, Any]:
+    """Compare AST signatures, body hashes, and call sites between active runtime and heritage subtrees."""
+    t0 = time.perf_counter()
+    root = root or ROOT
+    markers = set(heritage_markers)
+    rt_defs: dict[str, list[dict[str, Any]]] = {}
+    hg_defs: dict[str, list[dict[str, Any]]] = {}
+    rt_calls: set[str] = set()
+    for top in runtime_roots:
+        tp = root / top
+        if not tp.exists():
+            continue
+        for fp in tp.rglob("*.py"):
+            if "__pycache__" in fp.parts:
+                continue
+            rel = str(fp.relative_to(root)).replace("\\", "/")
+            try:
+                tree = ast.parse(fp.read_text(encoding="utf-8-sig", errors="replace"))
+            except (OSError, SyntaxError):
+                continue
+            is_hg = bool(set(rel.split("/")) & markers)
+            for node in tree.body:
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    name = node.name
+                    if name.startswith("_") or len(name) <= 4:
+                        continue
+                    sig = [a.arg for a in node.args.args] if hasattr(node, "args") else [m.name for m in node.body if isinstance(m, ast.FunctionDef)]
+                    bhash = hashlib.sha256(ast.dump(node).encode("utf-8")).hexdigest()[:16]
+                    entry = {"path": rel, "kind": type(node).__name__, "sig": sig, "body_hash": bhash}
+                    (hg_defs if is_hg else rt_defs).setdefault(name, []).append(entry)
+            if not is_hg:
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Call):
+                        if isinstance(node.func, ast.Name):
+                            rt_calls.add(node.func.id)
+                        elif isinstance(node.func, ast.Attribute):
+                            rt_calls.add(node.func.attr)
+    absent_from_rt = [k for k in hg_defs if k not in rt_defs and not k.startswith("test_")]
+    body_divergent = [
+        k for k, v in hg_defs.items()
+        if k in rt_defs and not k.startswith("test_")
+        and not ({e["body_hash"] for e in rt_defs[k]} & {e["body_hash"] for e in v})
+    ]
+    uncalled_rt = [k for k in rt_defs if k not in rt_calls and not k.startswith("test_")]
+    return {
+        "runtime_symbol_count": len(rt_defs),
+        "heritage_symbol_count": len(hg_defs),
+        "absent_from_runtime_count": len(absent_from_rt),
+        "body_divergent_count": len(body_divergent),
+        "uncalled_runtime_count": len(uncalled_rt),
+        "absent_from_runtime_samples": sorted(absent_from_rt)[:sample_limit],
+        "body_divergent_samples": sorted(body_divergent)[:sample_limit],
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
+    }
+
+
 def _load_index(index_path: Path = INDEX_PATH) -> dict[str, Any]:
     if index_path.exists():
         idx = json.loads(index_path.read_text(encoding="utf-8"))

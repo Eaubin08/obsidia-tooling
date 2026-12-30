@@ -63,3 +63,7 @@ def test_role_classification_and_non_silent_filter(tmp_path: Path) -> None:
     live = heritage.refresh_coverage_against_snapshot(idx, snap)
     assert live["unique_norm_sha_excluded_roles"] == 1
     assert live["unique_norm_sha_live_status_counts"]["NORM_MATCH_IN_RUNTIME"] >= 1
+    (tmp_path / "rt" / "hg").mkdir()
+    (tmp_path / "rt" / "hg" / "eng.py").write_text("def legacy_fn(x):\n    return x + 1\n", encoding="utf-8")
+    struct = heritage.analyze_structural_reunification(root=tmp_path, runtime_roots=("rt",), heritage_markers=("hg",))
+    assert "legacy_fn" in struct["absent_from_runtime_samples"]

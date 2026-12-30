@@ -1,6 +1,7 @@
 """obsidia-tooling — Generic heritage indexing, AST/SHA-256 comparison & batch copy core."""
 from obsidia_tooling.heritage import (
     AST_CACHE_VERSION,
+    analyze_structural_reunification,
     ast_structural_summary,
     build_runtime_snapshot,
     classify_dependencies,
@@ -13,11 +14,12 @@ from obsidia_tooling.heritage import (
     scan_heritage_source,
 )
 
-__version__ = "0.4.4"
+__version__ = "0.4.5"
 
 __all__ = [
     "AST_CACHE_VERSION",
     "__version__",
+    "analyze_structural_reunification",
     "ast_structural_summary",
     "build_runtime_snapshot",
     "classify_dependencies",
