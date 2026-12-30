@@ -649,6 +649,47 @@ def verify_manifest_replay(manifest: dict[str, str], *, root: Path | None = None
     }
 
 
+def extract_attested_import_edges(
+    *,
+    root: Path | None = None,
+    runtime_roots: tuple[str, ...] = BRODY_RUNTIME_ROOTS,
+    exclude_markers: tuple[str, ...] = (),
+) -> list[dict[str, str]]:
+    """Extract AST-attested module import edges ({from, to, relation}) compatible with LOT15 Graphify."""
+    root = root or ROOT
+    markers = set(exclude_markers)
+    mod_to_rel: dict[str, str] = {}
+    parsed: list[tuple[str, dict[str, Any]]] = []
+    for top in runtime_roots:
+        tp = root / top
+        if not tp.exists():
+            continue
+        for fp in tp.rglob("*.py"):
+            if "__pycache__" in fp.parts:
+                continue
+            rel = str(fp.relative_to(root)).replace("\\", "/")
+            if markers and (set(rel.split("/")) & markers):
+                continue
+            mod = rel[:-3].replace("/", ".")
+            if mod.endswith(".__init__"):
+                mod = mod[:-9]
+            mod_to_rel[mod] = rel
+            try:
+                tree = ast.parse(fp.read_text(encoding="utf-8-sig", errors="replace"))
+            except (OSError, SyntaxError):
+                continue
+            parsed.append((rel, _extract_ast_relations(tree)))
+    edges: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for src_rel, rel_info in parsed:
+        for imp in rel_info["imported_modules"]:
+            tgt = mod_to_rel.get(imp)
+            if tgt and tgt != src_rel and (src_rel, tgt) not in seen:
+                seen.add((src_rel, tgt))
+                edges.append({"from": src_rel, "to": tgt, "relation": "ATTESTED_IMPORT"})
+    return edges
+
+
 def _load_index(index_path: Path = INDEX_PATH) -> dict[str, Any]:
     if index_path.exists():
         idx = json.loads(index_path.read_text(encoding="utf-8"))
