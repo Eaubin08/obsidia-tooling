@@ -1,0 +1,32 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Intégration des lots 02 à 05",
+  "commandes": [],
+  "qualifie_par": [
+    "T66",
+    "T67",
+    "T68",
+    "T69"
+  ],
+  "lot02": [
+    "reprise/1 et receipt/1 validés par outils/referentiel.py via le LOT 05"
+  ],
+  "lot03": [
+    "run_git (vérifications, commits)",
+    "credit_reserve_state",
+    "inventaire via lot05.git_card",
+    "checkpoint Git appelé par le LOT 05"
+  ],
+  "lot04": [
+    "registre lu pour vérifier les objets référencés",
+    "écritures via lot05.patrimoine"
+  ],
+  "lot05": [
+    "Mutex, Guarded, expect",
+    "owned, touch, resume, reconcile, handoff, git_card",
+    "registre = autorité des responsabilités, périmètres, verrous"
+  ],
+  "regles": [
+    "Moteurs importés en place, sans bytecode ni modification."
+  ]
+}

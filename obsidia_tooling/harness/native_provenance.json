@@ -1,0 +1,590 @@
+{
+  "obsidia_tooling/harness/storage.py": {
+    "source": "moteur/storage.py",
+    "source_sha256": "0df5c86c77259dbac5acc3d1e81ab3de56bbfec9ebb7469977cb66a8d42a88bd",
+    "integrated_sha256": "0df5c86c77259dbac5acc3d1e81ab3de56bbfec9ebb7469977cb66a8d42a88bd",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/contracts.py": {
+    "source": "moteur/contracts.py",
+    "source_sha256": "7352ec9252b23d95384833d3cfce4458dea1cd82d6ea009a8ceaba508ba216ce",
+    "integrated_sha256": "1475197719973ffe58424d085e2a0ccd37ff234730221c06c4789eda7faa1a85",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/scope_resolver.py": {
+    "source": "moteur/scope_resolver.py",
+    "source_sha256": "691489b5a9bea8ed7fff54216f7383d003bf4ab25cacc0350e5b7b0c1a4d85a9",
+    "integrated_sha256": "691489b5a9bea8ed7fff54216f7383d003bf4ab25cacc0350e5b7b0c1a4d85a9",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/policy_engine.py": {
+    "source": "moteur/policy_engine.py",
+    "source_sha256": "f79f2d8a3c2591e796b3b361862c30bc8d41faa17a308f0a14ff767358dd3f49",
+    "integrated_sha256": "5f657f69d316c58ccf7e9d8842bf1b2a11ce399bbe74d06517d24afa4e8f1aef",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/lot11_resources.py": {
+    "source": "moteur/lot11_resources.py",
+    "source_sha256": "d477355cf4d641abe10b50fbc942e0ee1582906be5625ad0b618689ddb7261dd",
+    "integrated_sha256": "6d0d7dca57756d92d1814acecf2f0516f9c30ed102bc093abd0fff707271be48",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/lot12_scheduler.py": {
+    "source": "moteur/lot12_scheduler.py",
+    "source_sha256": "a487576424cc7147dda1cf7c8975feb24f0d0ded0b5bb95e3e1a2d3b0886f8cd",
+    "integrated_sha256": "879c6d633ae796b8d40de6e24206652931a1dc912307165d67ae4827608cc50c",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/lot12_obligations.py": {
+    "source": "moteur/lot12_obligations.py",
+    "source_sha256": "c54478163c6580134aa096707118b27b327a9041661d88e11eb7c6cba85722ee",
+    "integrated_sha256": "e0bed7d5f640e82db8397d80d16f6e89ade136670de1b2eeeb7eda50c842e666",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/lot12_guard.py": {
+    "source": "moteur/lot12_guard.py",
+    "source_sha256": "7139e93ee93a17b158d93da774c37d86256656edcafdeda515613b9ab5dd66ce",
+    "integrated_sha256": "17b5933ab3b26aec3286ca87f1c93c790ab53fe34886c7cf91839fb819c283a4",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/space_separation.py": {
+    "source": "moteur/space_separation.py",
+    "source_sha256": "3800d7b56268dbf02f226905fbba5c04132e2163fc071df426e2c7b4580d858e",
+    "integrated_sha256": "dc2bc6f074de3842446a60f32a9ed3bcb84067d1fa4bd0377396c625e1567a0c",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/campaign_sealing.py": {
+    "source": "moteur/campaign_sealing.py",
+    "source_sha256": "4133c52e5ae85889a4a62c62cb1783200df39913742569af041ce422d964aca2",
+    "integrated_sha256": "34f203379b580a31bef4e54b20eab6ebdf04343c74386a0fcd06378a7afc1a74",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/lot14_io_optimizer.py": {
+    "source": "moteur/lot14_io_optimizer.py",
+    "source_sha256": "700e50a178e09626cbb9977389500a685c7faaa14400a003a49e4f1dec5f24fa",
+    "integrated_sha256": "c0a10dda9d2c4aa5e52c66711699a8b33224c59e726cd704411b477fd6368112",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/crypto_trust.py": {
+    "source": "moteur/crypto_trust.py",
+    "source_sha256": "0fa4e8c15b81242833ace118729eeb825f9d0e607cabc9683b3f93ed1c026988",
+    "integrated_sha256": "dc95cb6ee099429fa455e5045c75971ce6337b22b2bf198d41d75ec9ef4980ee",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/anti_replay.py": {
+    "source": "moteur/anti_replay.py",
+    "source_sha256": "243022009115652770227e6d521105ddb4dd501cb436a32111dccefb65624f76",
+    "integrated_sha256": "65669487b5a04b68bb31ff4b7d08f46b691fe36777d8b6a6646aa94317390697",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/execution_permit.py": {
+    "source": "moteur/execution_permit.py",
+    "source_sha256": "f5b37464c6316326e14938261282969df5bf005d705ae30f33ad5268c38b8cfa",
+    "integrated_sha256": "f5b37464c6316326e14938261282969df5bf005d705ae30f33ad5268c38b8cfa",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/pre_execution_gate.py": {
+    "source": "moteur/pre_execution_gate.py",
+    "source_sha256": "bfd592cecf37d2763b4783c5f145d424afbf97624316e46803263ec77d671924",
+    "integrated_sha256": "57334dc93e154030f6d3dfdf2269d7e04cf30972f6cc2bb14d9cb6a438a0d749",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/matrice_permissions.csv": {
+    "source": "politiques/matrice_permissions.csv",
+    "source_sha256": "d1a1392299edbe8e951b768e4783cc7bf038d85fadf6572d136921a597209d03",
+    "integrated_sha256": "d1a1392299edbe8e951b768e4783cc7bf038d85fadf6572d136921a597209d03",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/context/storage.py": {
+    "source": "runtimes/LOT08_TER_CONSOLIDATION_20261229/moteur/storage.py",
+    "source_sha256": "e7c9ac7c5b7aba5212e287d3d76c9289bc3969b5fa9455640e435ce18e6473b2",
+    "integrated_sha256": "e7c9ac7c5b7aba5212e287d3d76c9289bc3969b5fa9455640e435ce18e6473b2",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/context/context_core.py": {
+    "source": "runtimes/LOT08_TER_CONSOLIDATION_20261229/moteur/context_core.py",
+    "source_sha256": "f761b59238e3e1a0ca2f8db38adc30e68f74a70197404beb69899a717cd255f4",
+    "integrated_sha256": "c3ccce13f8327ee9cc3f01d13ce7e1f26d394d3d0d13b25b26c0ffb0f0d06eac",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/context/trust_contract.py": {
+    "source": "runtimes/LOT08_TER_CONSOLIDATION_20261229/moteur/trust_contract.py",
+    "source_sha256": "1ef63d9ac43704239a953e8905831c046e3171f9d48e24c110864b26c11a0b95",
+    "integrated_sha256": "52c3006adf247ee3de25c7deed3fe154f1ee6cceddff6cc3d0141f8c2ed8685e",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/agents/storage.py": {
+    "source": "runtimes/LOT09_BIS_CORRECTIONS_20261230/moteur/storage.py",
+    "source_sha256": "519202c95921e4788edaa4c4908fad286d04844b04ff8dcf0d15a7d60d175adb",
+    "integrated_sha256": "519202c95921e4788edaa4c4908fad286d04844b04ff8dcf0d15a7d60d175adb",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/agents/contracts.py": {
+    "source": "runtimes/LOT09_BIS_CORRECTIONS_20261230/moteur/contracts.py",
+    "source_sha256": "b526d4977b980edc927a55a30d8ba579bf34d0fd4bbab75cac03b48a69502607",
+    "integrated_sha256": "b526d4977b980edc927a55a30d8ba579bf34d0fd4bbab75cac03b48a69502607",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT02_REFERENTIEL_INTER_IA_20261229/06_CONTRAT_REPRISE.json": {
+    "source": "runtimes/LOT02_REFERENTIEL_INTER_IA_20261229/06_CONTRAT_REPRISE.json",
+    "source_sha256": "4ef5ce8bfded9ef160c4229d4c30c207d8844503409d53b2224a526fd442c29d",
+    "integrated_sha256": "4ef5ce8bfded9ef160c4229d4c30c207d8844503409d53b2224a526fd442c29d",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT02_REFERENTIEL_INTER_IA_20261229/15_CONTRAT_CHANTIER.json": {
+    "source": "runtimes/LOT02_REFERENTIEL_INTER_IA_20261229/15_CONTRAT_CHANTIER.json",
+    "source_sha256": "530799e18f1c7486c828833faa43c4e92c5cbe79ae2fb508bc8f07b14becb0e2",
+    "integrated_sha256": "530799e18f1c7486c828833faa43c4e92c5cbe79ae2fb508bc8f07b14becb0e2",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT02_REFERENTIEL_INTER_IA_20261229/01_REFERENTIEL_CANONIQUE.md": {
+    "source": "runtimes/LOT02_REFERENTIEL_INTER_IA_20261229/01_REFERENTIEL_CANONIQUE.md",
+    "source_sha256": "153b1d09e109a723f2630ca2024e3e1816581f1017f873b99c5ef37354e29e99",
+    "integrated_sha256": "153b1d09e109a723f2630ca2024e3e1816581f1017f873b99c5ef37354e29e99",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT02_REFERENTIEL_INTER_IA_20261229/19_MATRICE_PERMISSIONS.csv": {
+    "source": "runtimes/LOT02_REFERENTIEL_INTER_IA_20261229/19_MATRICE_PERMISSIONS.csv",
+    "source_sha256": "81685e9a4c0ce77cbb9c656867f5a3c97aed5ff3661989f3c8cc5f7fb41a192f",
+    "integrated_sha256": "81685e9a4c0ce77cbb9c656867f5a3c97aed5ff3661989f3c8cc5f7fb41a192f",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT02_REFERENTIEL_INTER_IA_20261229/18_CONTRAT_RECEIPT.json": {
+    "source": "runtimes/LOT02_REFERENTIEL_INTER_IA_20261229/18_CONTRAT_RECEIPT.json",
+    "source_sha256": "5e8c18e360e54e74249e7adf5ba61ac978f205ba23b26b87ef4f4f2ecfa3aff7",
+    "integrated_sha256": "5e8c18e360e54e74249e7adf5ba61ac978f205ba23b26b87ef4f4f2ecfa3aff7",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT02_REFERENTIEL_INTER_IA_20261229/14_CLASSIFICATION_PATRIMONIALE.json": {
+    "source": "runtimes/LOT02_REFERENTIEL_INTER_IA_20261229/14_CLASSIFICATION_PATRIMONIALE.json",
+    "source_sha256": "5279e37c1a6433d6e3c93508ee055f962595e4c0e2aa73d44541ad21000a4d23",
+    "integrated_sha256": "5279e37c1a6433d6e3c93508ee055f962595e4c0e2aa73d44541ad21000a4d23",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT02_REFERENTIEL_INTER_IA_20261229/outils/referentiel.py": {
+    "source": "runtimes/LOT02_REFERENTIEL_INTER_IA_20261229/outils/referentiel.py",
+    "source_sha256": "b1f156971856ae2a6cd15245c8e0c67ce5cfc5f78ca8164359ab232acbada073",
+    "integrated_sha256": "b1f156971856ae2a6cd15245c8e0c67ce5cfc5f78ca8164359ab232acbada073",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/03_CONTRAT_PRE_RUN.json": {
+    "source": "runtimes/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/03_CONTRAT_PRE_RUN.json",
+    "source_sha256": "d51b6f844851981d7a368225afbc1cdecd8eafe91f32ef057eb13f75bd3f78c7",
+    "integrated_sha256": "d51b6f844851981d7a368225afbc1cdecd8eafe91f32ef057eb13f75bd3f78c7",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/10_CONTRAT_CONCURRENCE.json": {
+    "source": "runtimes/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/10_CONTRAT_CONCURRENCE.json",
+    "source_sha256": "d27ba40f0c70a946fea157473e36095bb361bf0b3d160e845b4ac388e685530f",
+    "integrated_sha256": "d27ba40f0c70a946fea157473e36095bb361bf0b3d160e845b4ac388e685530f",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/04_CONTRAT_CHECKPOINT.json": {
+    "source": "runtimes/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/04_CONTRAT_CHECKPOINT.json",
+    "source_sha256": "cf8e3e47e25b1117ffdaad93eb82fc273d667aa226c811769ab88d6c877fabb6",
+    "integrated_sha256": "cf8e3e47e25b1117ffdaad93eb82fc273d667aa226c811769ab88d6c877fabb6",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/06_CONTRAT_SYNCHRONISATION.json": {
+    "source": "runtimes/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/06_CONTRAT_SYNCHRONISATION.json",
+    "source_sha256": "59762ca2942745e0ff60a72f94ad0b4aae4eb2c711be43afcb03c5ec6f95fd40",
+    "integrated_sha256": "59762ca2942745e0ff60a72f94ad0b4aae4eb2c711be43afcb03c5ec6f95fd40",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/05_CONTRAT_POST_RUN.json": {
+    "source": "runtimes/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/05_CONTRAT_POST_RUN.json",
+    "source_sha256": "5a4b84f8ed54d7bcc12fa8e98ad1a07b0ee67892eab1691b08fd38a0be7a9f4d",
+    "integrated_sha256": "5a4b84f8ed54d7bcc12fa8e98ad1a07b0ee67892eab1691b08fd38a0be7a9f4d",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/moteur/config.json": {
+    "source": "runtimes/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/moteur/config.json",
+    "source_sha256": "7e5f5358897e6d79b4b637e63c46ee8ad1a68cbc112bef7b78d02574b4b9f8cd",
+    "integrated_sha256": "7e5f5358897e6d79b4b637e63c46ee8ad1a68cbc112bef7b78d02574b4b9f8cd",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/moteur/lot03_git.py": {
+    "source": "runtimes/LOT03_DISCIPLINE_GIT_INTER_IA_20261229/moteur/lot03_git.py",
+    "source_sha256": "f5de4447ec97b19e21b41220253d4ae70989ca1b04d9f361dd1a9936e80be0d1",
+    "integrated_sha256": "f5de4447ec97b19e21b41220253d4ae70989ca1b04d9f361dd1a9936e80be0d1",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/10_CONTRAT_ARCHIVES_RESTAURATION.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/10_CONTRAT_ARCHIVES_RESTAURATION.json",
+    "source_sha256": "2d026a6de4ae63cb30f8d24da984f342b52457d3a33e2b9090f8d13d80973c47",
+    "integrated_sha256": "2d026a6de4ae63cb30f8d24da984f342b52457d3a33e2b9090f8d13d80973c47",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/06_CONTRAT_IDENTITE_VERSIONS.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/06_CONTRAT_IDENTITE_VERSIONS.json",
+    "source_sha256": "432df0241b2b36871aad3eb72a81bbe2a7a1ae27387a163777d450e071ac1b93",
+    "integrated_sha256": "432df0241b2b36871aad3eb72a81bbe2a7a1ae27387a163777d450e071ac1b93",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/09_CONTRAT_CONSERVATION.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/09_CONTRAT_CONSERVATION.json",
+    "source_sha256": "d2d1d67ff922ebcfb4250e2134564ed2827f5960ee9cbb1de757663027a1d00e",
+    "integrated_sha256": "d2d1d67ff922ebcfb4250e2134564ed2827f5960ee9cbb1de757663027a1d00e",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/03_CONTRAT_OBJET_PATRIMONIAL.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/03_CONTRAT_OBJET_PATRIMONIAL.json",
+    "source_sha256": "e37b72886e724f46e2edb5d1151e14f0ba00a4b40875530002df94a24f58d1fd",
+    "integrated_sha256": "e37b72886e724f46e2edb5d1151e14f0ba00a4b40875530002df94a24f58d1fd",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/13_CONTRAT_RECEIPT_PATRIMONIAL.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/13_CONTRAT_RECEIPT_PATRIMONIAL.json",
+    "source_sha256": "f90abaa8eac3b138d81927ad31ec2d7481595acaa41a679b9cd45faeb19a9d93",
+    "integrated_sha256": "f90abaa8eac3b138d81927ad31ec2d7481595acaa41a679b9cd45faeb19a9d93",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/08_CONTRAT_MACHINES_EMPLACEMENTS.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/08_CONTRAT_MACHINES_EMPLACEMENTS.json",
+    "source_sha256": "ab0b409b36be99fe845b753521010d6c1cfe340be69164f32da3700cc2941822",
+    "integrated_sha256": "ab0b409b36be99fe845b753521010d6c1cfe340be69164f32da3700cc2941822",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/05_CONTRAT_REGISTRE.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/05_CONTRAT_REGISTRE.json",
+    "source_sha256": "9808c2a00ae90c0faac31d3971e3e1916217f1d180956fe20edbc143b0377c1e",
+    "integrated_sha256": "9808c2a00ae90c0faac31d3971e3e1916217f1d180956fe20edbc143b0377c1e",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/11_CONTRAT_RECHERCHE.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/11_CONTRAT_RECHERCHE.json",
+    "source_sha256": "3ed119c8429163adc61563ee33ecd69c507befd4566dff013f78bd6f5ba9a518",
+    "integrated_sha256": "3ed119c8429163adc61563ee33ecd69c507befd4566dff013f78bd6f5ba9a518",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/07_CONTRAT_RELATIONS.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/07_CONTRAT_RELATIONS.json",
+    "source_sha256": "9598fb92c38a215045b07f77b3200bbff86b8e39d40c4049066525b1d75058ac",
+    "integrated_sha256": "9598fb92c38a215045b07f77b3200bbff86b8e39d40c4049066525b1d75058ac",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/12_CONTRAT_INTEGRATION_GIT.json": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/12_CONTRAT_INTEGRATION_GIT.json",
+    "source_sha256": "0bbfa0778f52e85270e05c273f6a88a8cb12b38e0df0845ca4f970f684ea1d32",
+    "integrated_sha256": "0bbfa0778f52e85270e05c273f6a88a8cb12b38e0df0845ca4f970f684ea1d32",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT04_PATRIMOINE_INTER_IA_20261229/moteur/lot04_registry.py": {
+    "source": "runtimes/LOT04_PATRIMOINE_INTER_IA_20261229/moteur/lot04_registry.py",
+    "source_sha256": "63d667c46dd3a8b8eab54a57e8022be8e773f8f233a2bb978fb2c8d658cb7629",
+    "integrated_sha256": "63d667c46dd3a8b8eab54a57e8022be8e773f8f233a2bb978fb2c8d658cb7629",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/06_CONTRAT_PERIMETRE.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/06_CONTRAT_PERIMETRE.json",
+    "source_sha256": "a7d4faec767d258c0518ddc0fcf1bfc86661e9786af94ded223d4fb9f1d4b984",
+    "integrated_sha256": "a7d4faec767d258c0518ddc0fcf1bfc86661e9786af94ded223d4fb9f1d4b984",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/11_CONTRAT_TEMPS_PROGRESSION.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/11_CONTRAT_TEMPS_PROGRESSION.json",
+    "source_sha256": "15a56b7ce33a62decef2ffba07743cd809634968c0c08fc4e40f550e4e44be48",
+    "integrated_sha256": "15a56b7ce33a62decef2ffba07743cd809634968c0c08fc4e40f550e4e44be48",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/10_CONTRAT_HEARTBEAT.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/10_CONTRAT_HEARTBEAT.json",
+    "source_sha256": "fa35cef9e203b80019c0912ad2a9522029d1103b6d323b02507a115e69707a31",
+    "integrated_sha256": "fa35cef9e203b80019c0912ad2a9522029d1103b6d323b02507a115e69707a31",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/07_CONTRAT_CONCURRENCE_VERROUS.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/07_CONTRAT_CONCURRENCE_VERROUS.json",
+    "source_sha256": "506104dff59bc68c92c7f6110b3566625cf58f87c5d95788ad382550c45a1dbe",
+    "integrated_sha256": "506104dff59bc68c92c7f6110b3566625cf58f87c5d95788ad382550c45a1dbe",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/12_CONTRAT_PASSATION_INTER_IA.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/12_CONTRAT_PASSATION_INTER_IA.json",
+    "source_sha256": "33d9cf7d085dfd7b18f22f8b3f1d400e983b02c821d44768c839353e708e0225",
+    "integrated_sha256": "33d9cf7d085dfd7b18f22f8b3f1d400e983b02c821d44768c839353e708e0225",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/03_CONTRAT_CHANTIER.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/03_CONTRAT_CHANTIER.json",
+    "source_sha256": "6efa9a7c50c59b83fe8754cc6e59c6f84bff956e5624959c902c1735bd466952",
+    "integrated_sha256": "6efa9a7c50c59b83fe8754cc6e59c6f84bff956e5624959c902c1735bd466952",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/14_CONTRAT_INTEGRATION_GIT_PATRIMOINE.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/14_CONTRAT_INTEGRATION_GIT_PATRIMOINE.json",
+    "source_sha256": "8113132d54ecf3866beda8bdf8c899c5b2aa95610ff48b94aa74e54141f06178",
+    "integrated_sha256": "8113132d54ecf3866beda8bdf8c899c5b2aa95610ff48b94aa74e54141f06178",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/09_CONTRAT_CYCLE_DE_VIE.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/09_CONTRAT_CYCLE_DE_VIE.json",
+    "source_sha256": "863783616c69a3fc6e6169e6752ae3b26051eb63a640d8512550575eeb87ce6f",
+    "integrated_sha256": "863783616c69a3fc6e6169e6752ae3b26051eb63a640d8512550575eeb87ce6f",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/04_CONTRAT_CAMPAGNE_RUN.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/04_CONTRAT_CAMPAGNE_RUN.json",
+    "source_sha256": "c7f170213f78a956e70595eeb42dc537c62450b8770c6bb4c31521cdd9876dd4",
+    "integrated_sha256": "c7f170213f78a956e70595eeb42dc537c62450b8770c6bb4c31521cdd9876dd4",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/08_CONTRAT_PROTECTION_REGISTRE.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/08_CONTRAT_PROTECTION_REGISTRE.json",
+    "source_sha256": "8bf3154b3685695355c5155cbdd3883c68fbba78341731bdd1db1eaca288be47",
+    "integrated_sha256": "8bf3154b3685695355c5155cbdd3883c68fbba78341731bdd1db1eaca288be47",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/05_CONTRAT_SESSION.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/05_CONTRAT_SESSION.json",
+    "source_sha256": "4d6f58447eeac9bfeae253603946911cdcadeae17afda93b76897fc3530dbfc4",
+    "integrated_sha256": "4d6f58447eeac9bfeae253603946911cdcadeae17afda93b76897fc3530dbfc4",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/13_CONTRAT_MACHINES.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/13_CONTRAT_MACHINES.json",
+    "source_sha256": "88e74bcdaabb0727428e6accee86c8f7269c0ccc7ea7d5dc3762a8a45109ac46",
+    "integrated_sha256": "88e74bcdaabb0727428e6accee86c8f7269c0ccc7ea7d5dc3762a8a45109ac46",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/moteur/lot05_chantiers.py": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/moteur/lot05_chantiers.py",
+    "source_sha256": "fd1ba7e19993558344b1815181d4581b119b6028a2c3efd36d1558f0db91f53b",
+    "integrated_sha256": "fd1ba7e19993558344b1815181d4581b119b6028a2c3efd36d1558f0db91f53b",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT05_CHANTIERS_INTER_IA_20261229/moteur/config.json": {
+    "source": "runtimes/LOT05_CHANTIERS_INTER_IA_20261229/moteur/config.json",
+    "source_sha256": "dbf642f4cc2e941e691c2f77b0a64baf28495b0240a8c9e954da8a4ea269cb65",
+    "integrated_sha256": "dbf642f4cc2e941e691c2f77b0a64baf28495b0240a8c9e954da8a4ea269cb65",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/06_CONTRAT_JOURNAL_OPERATIONS.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/06_CONTRAT_JOURNAL_OPERATIONS.json",
+    "source_sha256": "b84480809e4d552748899ab65212690bf122abae84c74176fed2cef237e32bce",
+    "integrated_sha256": "b84480809e4d552748899ab65212690bf122abae84c74176fed2cef237e32bce",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/13_CONTRAT_INTERRUPTION_RECUPERATION.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/13_CONTRAT_INTERRUPTION_RECUPERATION.json",
+    "source_sha256": "34c6ad278ac44ecf58b0066ecdcbc161c9b4afd56327e292e9e1c9a270379437",
+    "integrated_sha256": "34c6ad278ac44ecf58b0066ecdcbc161c9b4afd56327e292e9e1c9a270379437",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/14_CONTRAT_PASSATION_ENRICHIE.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/14_CONTRAT_PASSATION_ENRICHIE.json",
+    "source_sha256": "7b39b6776bb6dada3d90ddafb3758f1dba49dacb7f4e2a652ff52c56f9ea02b5",
+    "integrated_sha256": "7b39b6776bb6dada3d90ddafb3758f1dba49dacb7f4e2a652ff52c56f9ea02b5",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/11_CONTRAT_PRE_RESUME.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/11_CONTRAT_PRE_RESUME.json",
+    "source_sha256": "04a4fe0203f61a06224b47a4ba44bd6e4549895112d54175bdb6da0946d3a7ff",
+    "integrated_sha256": "04a4fe0203f61a06224b47a4ba44bd6e4549895112d54175bdb6da0946d3a7ff",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/09_CONTRAT_CONCURRENCE_PERSISTANCE.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/09_CONTRAT_CONCURRENCE_PERSISTANCE.json",
+    "source_sha256": "f3ebdb6403aa70f991635e9700465591a3b155fa5f9053b2aaba9f44935cdf5c",
+    "integrated_sha256": "f3ebdb6403aa70f991635e9700465591a3b155fa5f9053b2aaba9f44935cdf5c",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/03_CONTRAT_INSTRUCTIONS.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/03_CONTRAT_INSTRUCTIONS.json",
+    "source_sha256": "3e24b4c37f2d432d3cc1fad8859f38bd51a37ffa9db249cd7e0d96bf0595379a",
+    "integrated_sha256": "3e24b4c37f2d432d3cc1fad8859f38bd51a37ffa9db249cd7e0d96bf0595379a",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/04_CONTRAT_DECISIONS.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/04_CONTRAT_DECISIONS.json",
+    "source_sha256": "c185ddaf2cd31c12fe6066bf1f2efeeb459192780caf7e3e678692517c645f92",
+    "integrated_sha256": "c185ddaf2cd31c12fe6066bf1f2efeeb459192780caf7e3e678692517c645f92",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/07_CONTRAT_REPRISE_SANS_REPETITION.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/07_CONTRAT_REPRISE_SANS_REPETITION.json",
+    "source_sha256": "f1736dbc0ee5f3a6954a41bfdae7605013333b4c220db9d2cdf7923bceae2913",
+    "integrated_sha256": "f1736dbc0ee5f3a6954a41bfdae7605013333b4c220db9d2cdf7923bceae2913",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/08_CONTRAT_CHECKPOINT_VERSIONNE.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/08_CONTRAT_CHECKPOINT_VERSIONNE.json",
+    "source_sha256": "c63161b33c801f1350ff7d6fb6ae2722d07ee98053a66ba073d131004c72a3d5",
+    "integrated_sha256": "c63161b33c801f1350ff7d6fb6ae2722d07ee98053a66ba073d131004c72a3d5",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/16_CONTRAT_INTEGRATION_LOTS_02_05.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/16_CONTRAT_INTEGRATION_LOTS_02_05.json",
+    "source_sha256": "457137d08e2e400effa3a656f8c42e61261fdcb27ef359d7d962785cb8d81650",
+    "integrated_sha256": "457137d08e2e400effa3a656f8c42e61261fdcb27ef359d7d962785cb8d81650",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/10_CONTRAT_VALIDITE_CHECKPOINT.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/10_CONTRAT_VALIDITE_CHECKPOINT.json",
+    "source_sha256": "6f9154ac81932cd905e9ef68e9c3e94c05b202482a1293ffc64174af70412886",
+    "integrated_sha256": "6f9154ac81932cd905e9ef68e9c3e94c05b202482a1293ffc64174af70412886",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/05_CONTRAT_CONTRAINTES.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/05_CONTRAT_CONTRAINTES.json",
+    "source_sha256": "9c807ba71e977788d47807a42764101081f2a66669c011b061d2beea628916a5",
+    "integrated_sha256": "9c807ba71e977788d47807a42764101081f2a66669c011b061d2beea628916a5",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/12_CONTRAT_PAQUET_REPRISE.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/12_CONTRAT_PAQUET_REPRISE.json",
+    "source_sha256": "7bae05311cfe8a5b156279199774a6127bf5d9e5fce0cb95834a8d2fca69b3d1",
+    "integrated_sha256": "7bae05311cfe8a5b156279199774a6127bf5d9e5fce0cb95834a8d2fca69b3d1",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/15_CONTRAT_PORTABILITE_MACHINES.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/15_CONTRAT_PORTABILITE_MACHINES.json",
+    "source_sha256": "b9782d9ffec48ba2491c13e03626f0052c80b6b7067035dc6a421c79274d7d58",
+    "integrated_sha256": "b9782d9ffec48ba2491c13e03626f0052c80b6b7067035dc6a421c79274d7d58",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/moteur/lot06_reprise.py": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/moteur/lot06_reprise.py",
+    "source_sha256": "148d8a83c0d4c8f87e2ffbaa1a67cdc5c483cbb4c4ab21c75ba6139ba7620f46",
+    "integrated_sha256": "148d8a83c0d4c8f87e2ffbaa1a67cdc5c483cbb4c4ab21c75ba6139ba7620f46",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT06_PERSISTANCE_INTER_IA_20261229/moteur/config.json": {
+    "source": "runtimes/LOT06_PERSISTANCE_INTER_IA_20261229/moteur/config.json",
+    "source_sha256": "34bde284caa23809341abc78b68934f6356d92a1f44a1e5ccf6d874ee7ada978",
+    "integrated_sha256": "34bde284caa23809341abc78b68934f6356d92a1f44a1e5ccf6d874ee7ada978",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/07_CONTRAT_CLASSIFICATION_TACHES.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/07_CONTRAT_CLASSIFICATION_TACHES.json",
+    "source_sha256": "b5a3811c3ddf876eb6344864b2bc3b53dcf19c971fda78eba1913c19f33a7dc2",
+    "integrated_sha256": "b5a3811c3ddf876eb6344864b2bc3b53dcf19c971fda78eba1913c19f33a7dc2",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/17_CONTRAT_STRATEGIES_REPLI.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/17_CONTRAT_STRATEGIES_REPLI.json",
+    "source_sha256": "fbe85bf6169eea5273cd3b90243ad992c7c93ab40c7e681be5c0601845c654be",
+    "integrated_sha256": "fbe85bf6169eea5273cd3b90243ad992c7c93ab40c7e681be5c0601845c654be",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/18_CONTRAT_INTEGRATION_LOTS_02_06.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/18_CONTRAT_INTEGRATION_LOTS_02_06.json",
+    "source_sha256": "360ccfee5e2573ad42073dcb7458aac3a0a6d26e361a30f9e540cf19d33088b3",
+    "integrated_sha256": "360ccfee5e2573ad42073dcb7458aac3a0a6d26e361a30f9e540cf19d33088b3",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/06_CONTRAT_NIVEAUX_N0_N4.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/06_CONTRAT_NIVEAUX_N0_N4.json",
+    "source_sha256": "10b52946dd02c23a6d42173608d7f2aa54b8a88fc52fdf8092d79141d1f6f009",
+    "integrated_sha256": "10b52946dd02c23a6d42173608d7f2aa54b8a88fc52fdf8092d79141d1f6f009",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/11_CONTRAT_MODELE_DEMANDE_OBSERVE.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/11_CONTRAT_MODELE_DEMANDE_OBSERVE.json",
+    "source_sha256": "af1dfadf7c4fe054fb1662a1077a09305662007d74e91a68c3d8338b7597d6d2",
+    "integrated_sha256": "af1dfadf7c4fe054fb1662a1077a09305662007d74e91a68c3d8338b7597d6d2",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/12_CONTRAT_ESCALADE_DESESCALADE.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/12_CONTRAT_ESCALADE_DESESCALADE.json",
+    "source_sha256": "f64d77c37f860a612928eb4cbcd09aa577bdce420b4125789203d3e97a4a4035",
+    "integrated_sha256": "f64d77c37f860a612928eb4cbcd09aa577bdce420b4125789203d3e97a4a4035",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/19_CONTRAT_HISTORIQUE_ROUTAGE.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/19_CONTRAT_HISTORIQUE_ROUTAGE.json",
+    "source_sha256": "0a5b2cca729c419361b559fa507553a1a73d32002848fb23d459bc56a3e90ef4",
+    "integrated_sha256": "0a5b2cca729c419361b559fa507553a1a73d32002848fb23d459bc56a3e90ef4",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/09_CONTRAT_DECISION_ROUTAGE.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/09_CONTRAT_DECISION_ROUTAGE.json",
+    "source_sha256": "1b36961897a1b4223a8f9bf9af7724340bab4e46c8914f6f8fa2b037b6262f54",
+    "integrated_sha256": "1b36961897a1b4223a8f9bf9af7724340bab4e46c8914f6f8fa2b037b6262f54",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/10_CONTRAT_EFFORT_RAISONNEMENT.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/10_CONTRAT_EFFORT_RAISONNEMENT.json",
+    "source_sha256": "7a850302ad89f083ee0c4f803a7f65cdf7884f2ac2115d863bd074f47d1a78e2",
+    "integrated_sha256": "7a850302ad89f083ee0c4f803a7f65cdf7884f2ac2115d863bd074f47d1a78e2",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/20_CONTRAT_QUALIFICATION_INDEPENDANTE.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/20_CONTRAT_QUALIFICATION_INDEPENDANTE.json",
+    "source_sha256": "83d318b99072aa3f2e7fe7c66cdd2156a3f3fc79d537083ebc80d967b3533837",
+    "integrated_sha256": "83d318b99072aa3f2e7fe7c66cdd2156a3f3fc79d537083ebc80d967b3533837",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/14_CONTRAT_ACQUISITION_QUOTAS.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/14_CONTRAT_ACQUISITION_QUOTAS.json",
+    "source_sha256": "5ad958c0e51a27398b6b056a7c68bb511235ae626e01372b4625819d83bc5bd8",
+    "integrated_sha256": "5ad958c0e51a27398b6b056a7c68bb511235ae626e01372b4625819d83bc5bd8",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/13_CONTRAT_QUOTAS.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/13_CONTRAT_QUOTAS.json",
+    "source_sha256": "37d4962b826e30734d97147152c88b4e78c2c96375ed2936eeb8d1c7b4d06c39",
+    "integrated_sha256": "37d4962b826e30734d97147152c88b4e78c2c96375ed2936eeb8d1c7b4d06c39",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/08_CONTRAT_DECOMPOSITION.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/08_CONTRAT_DECOMPOSITION.json",
+    "source_sha256": "7af097651bf6386464c54223a28d3a23a362e04ebf9b7f06eb946204836ac912",
+    "integrated_sha256": "7af097651bf6386464c54223a28d3a23a362e04ebf9b7f06eb946204836ac912",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/16_CONTRAT_ESTIMATION_BESOINS.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/16_CONTRAT_ESTIMATION_BESOINS.json",
+    "source_sha256": "30bd5fc3fdcbb0533c435317c6e78f2ca407711389bb9acceea84dba6f7d7012",
+    "integrated_sha256": "30bd5fc3fdcbb0533c435317c6e78f2ca407711389bb9acceea84dba6f7d7012",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/moteur/lot07_routage.py": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/moteur/lot07_routage.py",
+    "source_sha256": "b26a569e020bac829be2182b40c6b41d1fd90d0e039f576d2f82305a751abe49",
+    "integrated_sha256": "b26a569e020bac829be2182b40c6b41d1fd90d0e039f576d2f82305a751abe49",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/moteur/regles.json": {
+    "source": "runtimes/LOT07_ROUTAGE_MODELES_INTER_IA_20261229/moteur/regles.json",
+    "source_sha256": "98f54d4402125388069028100b1037dbc1d1cce3ad61864113b675de23a5c651",
+    "integrated_sha256": "98f54d4402125388069028100b1037dbc1d1cce3ad61864113b675de23a5c651",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/02_CONTRAT_TELEMETRIE_COMMUNE.json": {
+    "source": "runtimes/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/02_CONTRAT_TELEMETRIE_COMMUNE.json",
+    "source_sha256": "69ce81dbc9f851173c1351e4700265efec0417d003296048e7bd5c9f05e5fd08",
+    "integrated_sha256": "69ce81dbc9f851173c1351e4700265efec0417d003296048e7bd5c9f05e5fd08",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/11_CONTRAT_FRAICHEUR_MESURES.json": {
+    "source": "runtimes/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/11_CONTRAT_FRAICHEUR_MESURES.json",
+    "source_sha256": "28eb1a07f5553f91c7039251f6702844290cca0ca698d1b934deb32601f6c5d5",
+    "integrated_sha256": "28eb1a07f5553f91c7039251f6702844290cca0ca698d1b934deb32601f6c5d5",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/moteur/telemetrie.json": {
+    "source": "runtimes/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/moteur/telemetrie.json",
+    "source_sha256": "896978c7721d3b8c20a1a6181075d29220ba55709c2e052a08463ed2b2f1b8d6",
+    "integrated_sha256": "896978c7721d3b8c20a1a6181075d29220ba55709c2e052a08463ed2b2f1b8d6",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/moteur/statusline.py": {
+    "source": "runtimes/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/moteur/statusline.py",
+    "source_sha256": "12d652f6bb18cdbabb88e22869553151e1e2be97343ca0a8abc93c67a6c64f71",
+    "integrated_sha256": "12d652f6bb18cdbabb88e22869553151e1e2be97343ca0a8abc93c67a6c64f71",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/moteur/config_claude.py": {
+    "source": "runtimes/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/moteur/config_claude.py",
+    "source_sha256": "0aaa198fd14ad465353650c5c0138a54032d96313fb89917a64553ab08c62597",
+    "integrated_sha256": "0aaa198fd14ad465353650c5c0138a54032d96313fb89917a64553ab08c62597",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/legacy/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/moteur/telemetrie.py": {
+    "source": "runtimes/LOT07_BIS_TELEMETRIE_INTER_IA_20261229/moteur/telemetrie.py",
+    "source_sha256": "c8c164c9d07057ea5ea3ad26cc7b25479250418a6127ddd6c4e4cc85254e3282",
+    "integrated_sha256": "af1b9aa02df269f782f1409f453068c3fcbfc03548ed604768539113e290c794",
+    "adapted": true
+  }
+}

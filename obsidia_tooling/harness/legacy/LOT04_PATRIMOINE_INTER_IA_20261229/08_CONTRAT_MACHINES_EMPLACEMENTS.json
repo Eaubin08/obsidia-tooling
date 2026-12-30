@@ -1,0 +1,36 @@
+{
+  "version": "1.1.0",
+  "machine_identity": "dynamically declared; no PC1/PC2 constants",
+  "location_states": [
+    "PRESENT_VERIFIED",
+    "PRESENT_UNVERIFIED",
+    "REMOTE_DECLARED",
+    "UNAVAILABLE",
+    "MISSING",
+    "MOVED",
+    "UNKNOWN"
+  ],
+  "location_types": [
+    "local",
+    "remote_repository",
+    "archive",
+    "backup",
+    "transferred",
+    "unknown"
+  ],
+  "multiple_locations_per_object": true,
+  "offline_machine": "UNAVAILABLE does not imply MISSING or lost",
+  "location_key": [
+    "object_id",
+    "machine",
+    "path"
+  ],
+  "observed_by": "host that read the file; null for a declared location",
+  "declarable_states": [
+    "REMOTE_DECLARED",
+    "UNAVAILABLE",
+    "UNKNOWN"
+  ],
+  "verify": "locations not observed by the current host keep their state and are reported NOT_CHECKED",
+  "moved": "absent path whose same content is verified at another location"
+}

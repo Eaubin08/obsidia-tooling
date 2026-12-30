@@ -1,0 +1,27 @@
+{
+  "version": "1.1.0",
+  "required": [
+    "campaign_id",
+    "generated_at",
+    "pre_run_reference",
+    "post_run_reference",
+    "new_objects",
+    "modified_objects",
+    "retained_objects",
+    "missing_objects",
+    "unregistered_outputs",
+    "git_state",
+    "sync_state",
+    "anomalies",
+    "conservation_state",
+    "next_action"
+  ],
+  "complete": "every required field present; no missing object, unregistered output or anomaly; conservation VERIFIED; Git and sync state known; PRE-RUN and POST-RUN references resolve and match their SHA-256",
+  "reuse": "supplement LOT02 receipt and LOT03 POST-RUN; no competing closure",
+  "status": "always computed; a caller-supplied status is ignored",
+  "reference": {
+    "path": "string",
+    "sha256": "string"
+  },
+  "fingerprints": "object id to SHA-256, for receipts derived with --post"
+}

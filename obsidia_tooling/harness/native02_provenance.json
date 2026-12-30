@@ -1,0 +1,44 @@
+{
+  "obsidia_tooling/harness/agents/lot11_agents.py": {
+    "source": "agents/lot11_agents.py",
+    "source_sha256": "2d0579db7b37e6a8f8e5195f3f2e1c320531b1824477e44dd940d2e50b81ec84",
+    "integrated_sha256": "cf33049090dd3f12d9969a060f7e0167cbac3f7e7a0a1bc4d01baf0cf6079ecd",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/agents/lot12_agents.py": {
+    "source": "agents/lot12_agents.py",
+    "source_sha256": "a4241aa149404190255ab87f409c3af02c56c16654b436ee870b65271ebe31bf",
+    "integrated_sha256": "d0b01c31ba24bef71713eafacf94d33935c9c952aba8177fda4cb9fe05fb16e0",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/agents/unified_agents.py": {
+    "source": "agents/unified_agents.py",
+    "source_sha256": "20c68fb368a91dc5a4506484b8f74827ee360a54b69431c398c6d34975ebe793",
+    "integrated_sha256": "5963210d9934010f221a1f76587d9224477a034c601fc353ec8b46a1d66ba443",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/agents/unified_agents_registry.json": {
+    "source": "registres/unified_agents_registry.json",
+    "source_sha256": "bf38f668d28ec99d34870495628ad8a9b4fe0c191f54dde028641cb76f659a76",
+    "integrated_sha256": "bf38f668d28ec99d34870495628ad8a9b4fe0c191f54dde028641cb76f659a76",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/agents/security_policy_agent.json": {
+    "source": "adaptateurs/ag-a0-security-policy-verifier.json",
+    "source_sha256": "9b161e18cba944d4240062f7f33245cde6a7df254427417e8f4dd497ba1c1ebe",
+    "integrated_sha256": "9b161e18cba944d4240062f7f33245cde6a7df254427417e8f4dd497ba1c1ebe",
+    "adapted": false
+  },
+  "obsidia_tooling/harness/agents/runtime.py": {
+    "source": "runtimes/LOT09_BIS_CORRECTIONS_20261230/moteur/runtime.py",
+    "source_sha256": "75345df69c02576d917df438a382e5afa9ca6ca1c97913b9cc93473d57f494a6",
+    "integrated_sha256": "ad857df04843d711229c5e6f56743a1f9c1827f13df0338d1b51088ae54766d0",
+    "adapted": true
+  },
+  "obsidia_tooling/harness/execution_boundary.py": {
+    "source": "moteur/execution_boundary.py",
+    "source_sha256": "c93cb696fd4b2344b7bb3d0fa7687bbfd0cf762f706d159c3c28767116677775",
+    "integrated_sha256": "ad080a285c139f5c55ac951ea3771821332ad4124df7aa1a85919569a6ef2905",
+    "adapted": true
+  }
+}

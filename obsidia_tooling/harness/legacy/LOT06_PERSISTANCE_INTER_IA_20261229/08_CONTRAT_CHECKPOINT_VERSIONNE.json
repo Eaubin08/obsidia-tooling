@@ -1,0 +1,61 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Checkpoint versionné",
+  "commandes": [
+    "checkpoint-create",
+    "checkpoint-list",
+    "checkpoint-show"
+  ],
+  "qualifie_par": [
+    "T29",
+    "T30",
+    "T66",
+    "T67"
+  ],
+  "champs": [
+    "schema",
+    "id",
+    "chantier",
+    "mission",
+    "campaign",
+    "run",
+    "session",
+    "machine",
+    "environment",
+    "model",
+    "version",
+    "created_at",
+    "cause",
+    "summary",
+    "instructions",
+    "decisions_accepted",
+    "decisions_rejected",
+    "constraints",
+    "write_scope",
+    "git_initial",
+    "git",
+    "operations_done",
+    "operations_open",
+    "files",
+    "commits",
+    "tests",
+    "proofs",
+    "objects",
+    "blockers",
+    "locks",
+    "next_action",
+    "credits_remaining",
+    "credit_state",
+    "sha256"
+  ],
+  "regles": [
+    "Un fichier par version, jamais réécrit : <registre>.checkpoints/<run>/vN.json.",
+    "Références et empreintes seulement ; aucun artefact recopié.",
+    "--if-due respecte checkpoint_interval_seconds ; aucun service ne l'appelle.",
+    "Crédits déclarés par l'appelant : <=8 % STOP_AT_RESERVE, <25 % PREPARE_HANDOFF, absents UNKNOWN."
+  ],
+  "limites": [
+    "Les versions s'accumulent ; aucun archivage.",
+    "git_initial n'est renseigné que si un PRE-RUN LOT 05 existe."
+  ]
+}

@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contrat de chantier",
+  "description": "Fiche unique d’un chantier : qui fait quoi, où, avec quel mandat.",
+  "version_contrat": "1.0.0",
+  "type": "object",
+  "required": [
+    "contrat",
+    "chantier_id",
+    "mission",
+    "objectif",
+    "perimetre",
+    "mandat",
+    "machine",
+    "git",
+    "responsable",
+    "etat",
+    "mis_a_jour_le"
+  ],
+  "properties": {
+    "contrat": {
+      "type": "string",
+      "enum": [
+        "chantier/1"
+      ]
+    },
+    "chantier_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$",
+      "description": "Identifiant stable, jamais réutilisé"
+    },
+    "mission": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objectif": {
+      "type": "string",
+      "minLength": 1
+    },
+    "perimetre": {
+      "type": "object",
+      "required": [
+        "ecriture"
+      ],
+      "properties": {
+        "ecriture": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        },
+        "lecture": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exclus": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "mandat": {
+      "type": "object",
+      "required": [
+        "donne_par",
+        "operations_ordinaires"
+      ],
+      "properties": {
+        "donne_par": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fin": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "operations_ordinaires": {
+          "type": "boolean"
+        },
+        "depots_push_autorises": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "operations_exceptionnelles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "fusion_branche_principale",
+              "nouveau_depot_distant",
+              "changement_visibilite",
+              "reecriture_historique",
+              "suppression_donnees_uniques",
+              "composant_protege",
+              "depense",
+              "configuration_globale_ia"
+            ]
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "machine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "git": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "depot",
+        "branche",
+        "head"
+      ],
+      "properties": {
+        "machine": {
+          "type": "string"
+        },
+        "depot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branche": {
+          "type": "string",
+          "minLength": 1
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{7,64}|AUCUN)$"
+        },
+        "worktree": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modifies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "non_suivis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "stashs": {
+          "type": "integer"
+        },
+        "tags_locaux_non_pousses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "commits_non_pousses": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "methode_verification_distante": {
+          "type": "string",
+          "enum": [
+            "ls-remote",
+            "references-locales",
+            "non-verifie"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "responsable": {
+      "type": "object",
+      "required": [
+        "environnement"
+      ],
+      "properties": {
+        "environnement": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "codex",
+            "agy",
+            "humain",
+            "script"
+          ]
+        },
+        "modele": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effort": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "etat": {
+      "type": "string",
+      "enum": [
+        "PREPARE",
+        "ACTIF",
+        "EN_PAUSE",
+        "COMPLETED",
+        "PARTIAL",
+        "BLOCKED",
+        "INTERRUPTED",
+        "HOLD",
+        "FAILED"
+      ]
+    },
+    "mis_a_jour_le": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z))?$"
+    },
+    "dependances": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "autres_sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "environnement"
+        ],
+        "properties": {
+          "environnement": {
+            "type": "string",
+            "enum": [
+              "claude-code",
+              "codex",
+              "agy",
+              "humain",
+              "script"
+            ]
+          },
+          "session": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chantier_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "zone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ressources": {
+      "type": "object",
+      "required": [],
+      "properties": {
+        "budget_ecriture_go": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ram_estimee_go": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "duree_estimee": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "processus": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "contrat": "chantier/1",
+      "chantier_id": "EXEMPLE-01",
+      "mission": "Exemple fictif",
+      "objectif": "Montrer la forme",
+      "perimetre": {
+        "ecriture": [
+          "C:/exemple/depot"
+        ],
+        "lecture": [],
+        "exclus": [
+          "KX108"
+        ]
+      },
+      "mandat": {
+        "donne_par": "fondateur",
+        "date": "2026-12-29",
+        "fin": null,
+        "operations_ordinaires": true,
+        "depots_push_autorises": [
+          "origin"
+        ],
+        "operations_exceptionnelles": []
+      },
+      "machine": "portable-u300",
+      "git": {
+        "machine": "portable-u300",
+        "depot": "C:/exemple/depot",
+        "remote": "origin",
+        "branche": "mission/exemple",
+        "head": "0123456789abcdef0123456789abcdef01234567",
+        "worktree": null,
+        "modifies": [],
+        "non_suivis": [],
+        "stashs": 0,
+        "tags_locaux_non_pousses": [],
+        "commits_non_pousses": 1,
+        "methode_verification_distante": "non-verifie"
+      },
+      "responsable": {
+        "environnement": "claude-code"
+      },
+      "etat": "ACTIF",
+      "mis_a_jour_le": "2026-12-29",
+      "dependances": [],
+      "autres_sessions": [],
+      "ressources": {
+        "budget_ecriture_go": null
+      }
+    }
+  ]
+}

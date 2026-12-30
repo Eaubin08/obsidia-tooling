@@ -1,0 +1,44 @@
+{
+  "schema": "lot07bis/contract/1",
+  "champs": [
+    "provider",
+    "environment",
+    "session",
+    "kind",
+    "provenance",
+    "original_provenance",
+    "source",
+    "measured_at",
+    "confidence",
+    "freshness",
+    "age_seconds"
+  ],
+  "genres": [
+    "quota",
+    "model",
+    "context",
+    "catalog",
+    "warning"
+  ],
+  "provenance": [
+    "NATIVE_VERIFIED",
+    "NATIVE_OBSERVED",
+    "DECLARED",
+    "ESTIMATED",
+    "STALE",
+    "UNKNOWN"
+  ],
+  "vers_lot07": {
+    "NATIVE_VERIFIED": "VERIFIED",
+    "NATIVE_OBSERVED": "VERIFIED",
+    "DECLARED": "DECLARED",
+    "ESTIMATED": "ESTIMATED",
+    "UNKNOWN": "UNKNOWN"
+  },
+  "unites": "pourcentage restant ajouté ; valeur d'origine conservée (used_percentage, used_percent, remaining_fraction)",
+  "evolution_proposee_lot07": [
+    "distinguer NATIVE_VERIFIED et NATIVE_OBSERVED dans les quotas",
+    "garder PREPARE_HANDOFF pour une valeur basse ancienne non rechargée (le LOT 07 la rend UNKNOWN)",
+    "agréger les mesures de compte par fenêtre de recharge plutôt que par date"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Portabilité entre machines",
+  "commandes": [
+    "bundle-export",
+    "bundle-import --repo",
+    "checkpoint-verify --repo",
+    "resume-check --repo"
+  ],
+  "qualifie_par": [
+    "T62",
+    "T63",
+    "T64",
+    "T65"
+  ],
+  "regles": [
+    "Chemins sous le dépôt écrits {REPO}/… ; résolus sur la destination.",
+    "Dépendances absentes et divergentes listées ; aucun transfert.",
+    "Aucun nom de machine ni d'utilisateur figé."
+  ],
+  "limites": [
+    "Qualification par simulation sur une seule machine.",
+    "Les fichiers hors dépôt gardent un chemin absolu et sont signalés manquants s'ils n'existent pas.",
+    "bundle-import ne recrée pas le chantier LOT 05 : utiliser export/import du LOT 05."
+  ]
+}

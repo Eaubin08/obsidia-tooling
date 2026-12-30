@@ -1,0 +1,31 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Passation enrichie",
+  "commandes": [
+    "handoff-create",
+    "handoff-accept"
+  ],
+  "qualifie_par": [
+    "T54",
+    "T55",
+    "T56",
+    "T57"
+  ],
+  "compatibilite": "Le document LOT 05 (lot05/handoff/1) est produit inchangé ; le document lot06/handoff/1 le référence et complète reprise/1 (decisions_validees, tâches), validée contre le contrat LOT 02.",
+  "champs": [
+    "schema",
+    "lot05",
+    "checkpoint",
+    "bundle",
+    "reprise",
+    "sha256"
+  ],
+  "regles": [
+    "Destinataire et unicité d'acceptation appliqués par le LOT 05.",
+    "Document LOT 06 altéré : refus."
+  ],
+  "limites": [
+    "Sessions simulées : aucune IA réellement appelée.",
+    "handoff-create enchaîne trois écritures : un arrêt entre elles laisse un checkpoint ou une passation LOT 05 sans complément LOT 06."
+  ]
+}

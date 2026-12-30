@@ -1,0 +1,13 @@
+﻿mecanisme;claude_code;codex;agy;niveau_de_preuve;effet_sur_autonomie;orientation
+Mode d’approbation;auto (7 277 relevés sur 7 jours, 6 en plan);"never dans la session du 29/12 ; 35 fils sur 63 en 30 jours";toolPermission = always-proceed, agentMode = accept-edits;Vérifié;Autonomie déjà en place;Conserver
+Sandbox;Aucune relevée;"danger-full-access en session ; [windows] sandbox = elevated en configuration";Option --sandbox disponible, non activée dans les réglages;Vérifié;Full Access voulu par le fondateur;Conserver
+Déclaration de la politique;settings.json;approval_policy et sandbox_mode absents de config.toml : choisis au lancement ou dans la session;settings.json;Vérifié;Codex peut démarrer dans un autre mode selon le point d’entrée;Décision D5
+Listes d’autorisation;43 règles globales et 107 locales, sans deny ni ask;default.rules : 33 lignes;43 commandes;Vérifié;Beaucoup de règles mortes, liées à d’anciens dossiers;Nettoyer au lot des permissions
+Interdictions;"Aucune globale ; nombreuses dans x108 (dont Edit et Write)";Aucune relevée;Aucune relevée;Vérifié;x108 : blocage volontaire de Claude;Conserver x108, voir D2
+Espaces approuvés;18 chemins de projet;Longue liste, dont C:\Users\User;16 chemins, dont C:\Users\User;Vérifié;Pas de question à l’ouverture;Conserver
+Hook avant outil;obsidia_guard.py, fonctionnel;Même fichier déclaré, untrusted en isolé;0 hook chargé;"Vérifié ; Codex : essai isolé";Bloque aussi le push ordinaire dans Claude;Refondre au lot des hooks
+Connecteur GitHub;Outils MCP GitHub, dont envoi, fusion et suppression;create_commit, create_tree, create_blob, update_ref en approve;Aucun MCP;Vérifié;Voie non vue par le garde-fou;Même politique que Git, au lot des hooks
+MCP;"Plugins et connecteurs ; obsidia désactivé dans x108";node_repl, cua_repl, codex_app;Aucun;Vérifié;Sans effet direct;Inventorier au lot MCP
+Commandes directes;Vues par le hook;Vues si le hook s’exécute;Non contrôlées;Vérifié;Aucune validation;Conserver
+Commandes indirectes (bash -c, script, .exe);Non analysées par le hook;Non analysées;Non contrôlées;Vérifié par essai hors ligne;Faux sentiment de protection;Analyser la commande au lot des hooks
+Contournement de confiance;--safe-mode, --bare;--dangerously-bypass-hook-trust;--dangerously-skip-permissions;Aide des outils;Options ponctuelles;Ne pas utiliser pour éviter un blocage

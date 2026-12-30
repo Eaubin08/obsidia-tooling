@@ -1,0 +1,90 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Registre des décisions",
+  "commandes": [
+    "decision-record",
+    "decision-list",
+    "decision-show",
+    "decision-transition"
+  ],
+  "qualifie_par": [
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+    "T13",
+    "T14",
+    "T15"
+  ],
+  "champs": [
+    "id",
+    "kind",
+    "chantier",
+    "campaign",
+    "run",
+    "provenance",
+    "version",
+    "created_at",
+    "updated_at",
+    "state",
+    "refs",
+    "sha256",
+    "formulation",
+    "author",
+    "authority",
+    "perimeter",
+    "justification",
+    "consequences",
+    "reopen_of",
+    "replaces",
+    "replaced_by",
+    "history"
+  ],
+  "etats": [
+    "PROPOSED",
+    "ACCEPTED",
+    "REJECTED",
+    "DEFERRED",
+    "SUPERSEDED",
+    "REVOKED",
+    "UNKNOWN"
+  ],
+  "transitions": {
+    "PROPOSED": [
+      "ACCEPTED",
+      "REJECTED",
+      "DEFERRED",
+      "UNKNOWN"
+    ],
+    "DEFERRED": [
+      "ACCEPTED",
+      "REJECTED",
+      "PROPOSED"
+    ],
+    "UNKNOWN": [
+      "PROPOSED",
+      "ACCEPTED",
+      "REJECTED",
+      "DEFERRED"
+    ],
+    "ACCEPTED": [
+      "SUPERSEDED",
+      "REVOKED"
+    ],
+    "REJECTED": [],
+    "SUPERSEDED": [],
+    "REVOKED": []
+  },
+  "regles": [
+    "decision-record crée toujours PROPOSED, quelle que soit l'autorité déclarée.",
+    "ACCEPTED, REJECTED, DEFERRED, REVOKED, SUPERSEDED : autorité utilisateur et preuve citant l'identifiant ou la formulation.",
+    "SUPERSEDED exige une autre décision ACCEPTED du même chantier ; liens dans les deux sens.",
+    "Une formulation rejetée ne se repropose qu'avec --reopen-of ; le rejet reste.",
+    "La formulation n'est jamais réécrite ; aucune transition automatique."
+  ],
+  "limites": [
+    "La preuve est contrôlée par son contenu, pas par son origine : un fichier fabriqué passerait.",
+    "La comparaison des formulations ignore casse et espaces, pas les reformulations."
+  ]
+}

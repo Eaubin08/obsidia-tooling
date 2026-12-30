@@ -1,0 +1,14 @@
+{
+  "schema": "lot03/config/1",
+  "credit_reserve_percent": 8.0,
+  "checkpoint_triggers": {
+    "functional_stage_complete": true,
+    "imminent_interruption": true,
+    "model_changed": true,
+    "context_saturation": true,
+    "quota_near_reserve": true,
+    "changed_paths_threshold": null,
+    "elapsed_minutes": null
+  },
+  "note": "Configurable default. No quota source is queried automatically; pass observed values per window to credits."
+}

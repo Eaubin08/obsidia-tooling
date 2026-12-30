@@ -1,0 +1,28 @@
+{
+  "schema": "lot07/acquisition/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "modes": {
+    "agy-usage": "commande native `agy usage --json` : VERIFIED si exécutée par le moteur, DECLARED si capture fournie",
+    "codex-rollout": "champ rate_limits du journal de session : VERIFIED, daté",
+    "claude-statusline": "JSON statusline (rate_limits.five_hour / seven_day) fourni dans un fichier : documenté, non testé ici",
+    "user": "DECLARED",
+    "warning": "borne supérieure, DECLARED",
+    "estimate": "ESTIMATED",
+    "none": "UNKNOWN"
+  },
+  "fraicheur_secondes": {
+    "rolling_5h": 900,
+    "session": 900,
+    "daily": 3600,
+    "weekly": 21600,
+    "monthly": 86400,
+    "model_specific": 900,
+    "other": 900
+  },
+  "exclusions": [
+    "jetons d'authentification",
+    "interface web",
+    "collecte de conversations"
+  ]
+}

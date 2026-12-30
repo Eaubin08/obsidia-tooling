@@ -1,0 +1,37 @@
+{
+  "version": "1.1.0",
+  "types": [
+    "source_de",
+    "derive_de",
+    "version_de",
+    "copie_de",
+    "archive_de",
+    "sauvegarde_de",
+    "test_de",
+    "preuve_de",
+    "resultat_de",
+    "rapport_de",
+    "recu_de",
+    "depend_de",
+    "remplace_explicitement",
+    "transfere_depuis",
+    "transfere_vers"
+  ],
+  "states": [
+    "VERIFIED",
+    "DECLARED",
+    "INFERRED",
+    "UNKNOWN",
+    "CONTRADICTED"
+  ],
+  "required": [
+    "source",
+    "target",
+    "type",
+    "status",
+    "provenance",
+    "created_at"
+  ],
+  "promotion": "INFERRED or DECLARED is never automatically promoted to VERIFIED",
+  "verified_requires": "non-empty provenance"
+}

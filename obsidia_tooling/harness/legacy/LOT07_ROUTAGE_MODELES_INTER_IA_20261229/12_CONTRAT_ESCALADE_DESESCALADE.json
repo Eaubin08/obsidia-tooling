@@ -1,0 +1,38 @@
+{
+  "schema": "lot07/escalade/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "motifs": [
+    "CRITERIA_NOT_MET",
+    "UNRESOLVED_CONTRADICTION",
+    "PERSISTENT_DEFECT",
+    "MISSING_CAPABILITY",
+    "CRITICALITY_RAISED",
+    "REASONING_INSUFFICIENT",
+    "INDEPENDENT_REVIEW_REQUIRED"
+  ],
+  "seuils_echecs": {
+    "default": 2,
+    "bugfix": 3,
+    "proof": 1
+  },
+  "exige": [
+    "motif admis",
+    "preuve empreinte"
+  ],
+  "conserve": [
+    "niveau précédent et suivant",
+    "motif",
+    "preuve",
+    "tentatives",
+    "résultat attendu",
+    "états de quota",
+    "état du chantier"
+  ],
+  "desescalade": {
+    "motif": "RESOLVED après un succès",
+    "plancher": "criticité ; N0 seulement avec moteur existant",
+    "maintien": "moins de 2 étapes restantes"
+  },
+  "repetition": "un modèle qui a atteint le seuil d'échecs sur la tâche est écarté"
+}

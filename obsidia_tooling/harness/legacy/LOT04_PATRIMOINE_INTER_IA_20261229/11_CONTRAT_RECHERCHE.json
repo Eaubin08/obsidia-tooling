@@ -1,0 +1,46 @@
+{
+  "version": "1.1.0",
+  "fields": [
+    "id",
+    "name",
+    "project",
+    "category",
+    "machine",
+    "repository",
+    "branch",
+    "commit",
+    "sha256",
+    "version",
+    "date",
+    "qualification",
+    "relation",
+    "conservation"
+  ],
+  "result_fields": [
+    "exact_path",
+    "provenance",
+    "state",
+    "last_verified",
+    "alternate_locations"
+  ],
+  "matching": "case-insensitive substring on explicit indexed fields; no name-to-content inference",
+  "scope": "targeted query only",
+  "cli_options": [
+    "id",
+    "name",
+    "project",
+    "category",
+    "machine",
+    "repository",
+    "branch",
+    "commit",
+    "sha256",
+    "version",
+    "relation",
+    "qualification",
+    "date",
+    "conservation",
+    "path"
+  ],
+  "unknown_field": "rejected"
+}

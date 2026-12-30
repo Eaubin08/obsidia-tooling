@@ -1,0 +1,25 @@
+{
+  "schema": "lot07/rules/1",
+  "version": "1.0.0",
+  "reserve_percent": 8,
+  "prepare_percent": 25,
+  "quota_stale_seconds": {"rolling_5h": 900, "session": 900, "daily": 3600, "weekly": 21600, "monthly": 86400, "model_specific": 900, "other": 900},
+  "catalog_stale_days": 7,
+  "unknown_quota_policy": {"default": "allow_flagged", "CRITICAL": "allow_flagged"},
+  "deterministic_operations": {"hash": "lot04", "manifest": "script", "inventory": "lot04", "registry_search": "lot04", "git_status": "lot03", "git_history": "lot03", "count": "script", "tests_run": "script", "contract_validation": "lot02", "file_check": "script", "checkpoint": "lot06", "receipt": "lot06"},
+  "operation_levels": {"extraction": 1, "classification": 1, "reading": 1, "references": 1, "documentation": 1, "transform": 1, "local_analysis": 1, "implementation": 2, "bugfix": 2, "cross_analysis": 2, "refactor": 2, "integration": 2, "test_design": 2, "investigation": 2, "architecture": 3, "convergence": 3, "math": 3, "proof": 3, "contradiction_resolution": 3, "scientific_design": 3, "audit": 4, "critical_security": 4, "scientific_qualification": 4, "independent_review": 4},
+  "difficulty_floor": {"LOW": 1, "MEDIUM": 2, "HIGH": 3, "VERY_HIGH": 3},
+  "criticality_floor": {"LOW": 1, "MEDIUM": 1, "HIGH": 2, "CRITICAL": 3},
+  "level_effort": {"1": "LOW", "2": "MEDIUM", "3": "HIGH"},
+  "effort_scale": ["MINIMAL", "LOW", "MEDIUM", "HIGH", "MAXIMAL"],
+  "effort_native": {
+    "claude-code": {"LOW": "low", "MEDIUM": "medium", "HIGH": "high", "MAXIMAL": "max"},
+    "codex": {"LOW": "low", "MEDIUM": "medium", "HIGH": "high", "MAXIMAL": "max"},
+    "agy": {"MINIMAL": "none", "LOW": "low", "MEDIUM": "medium", "HIGH": "high", "MAXIMAL": "max"}
+  },
+  "provider_preference": ["claude-code", "codex", "agy"],
+  "escalation_reasons": ["CRITERIA_NOT_MET", "UNRESOLVED_CONTRADICTION", "PERSISTENT_DEFECT", "MISSING_CAPABILITY", "CRITICALITY_RAISED", "REASONING_INSUFFICIENT", "INDEPENDENT_REVIEW_REQUIRED"],
+  "attempts_before_escalation": {"default": 2, "bugfix": 3, "proof": 1},
+  "switch_min_remaining_steps": 2,
+  "max_parts": 12
+}

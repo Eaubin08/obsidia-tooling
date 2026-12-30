@@ -1,0 +1,167 @@
+{
+  "title": "Chantier LOT 05",
+  "version": "1.0.0",
+  "description": "Identité durable, indépendante des sessions et des machines. Complète LOT02/15_CONTRAT_CHANTIER.json (même identifiant, mêmes états).",
+  "validator": "LOT02/outils/referentiel.py: erreurs",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "objective",
+    "scope",
+    "state",
+    "priority",
+    "dependencies",
+    "repository",
+    "remote",
+    "branch",
+    "worktree",
+    "machines",
+    "created_at",
+    "updated_at",
+    "next_action",
+    "state_history"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "write",
+        "read",
+        "exclude"
+      ],
+      "properties": {
+        "write": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "read": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "exclude": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "PREPARE",
+        "ACTIF",
+        "EN_PAUSE",
+        "COMPLETED",
+        "PARTIAL",
+        "BLOCKED",
+        "INTERRUPTED",
+        "HOLD",
+        "FAILED"
+      ]
+    },
+    "priority": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$"
+      }
+    },
+    "repository": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "remote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "branch": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "worktree": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "machines": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "created_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "next_action": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "state_history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "derived": [
+    "campaigns",
+    "runs",
+    "sessions",
+    "checkpoints",
+    "receipts",
+    "artifacts"
+  ],
+  "relation_to_session": [
+    "ACTIVE_HERE",
+    "CONSULTED",
+    "OPEN_ELSEWHERE",
+    "SUSPENDED",
+    "AVAILABLE",
+    "FINISHED"
+  ],
+  "rule": "Consulter ne change jamais le chantier actif ; seul chantier-select le fait, pour une session donnée."
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "lot07/decomposition/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "entree": "liste de parties {id, objective, operation_type, depends_on}",
+  "maximum": 12,
+  "garanties": [
+    "objectif et mission conservés",
+    "contraintes héritées",
+    "criticité non abaissée sauf pour une partie déterministe",
+    "ordre topologique ; cycles et dépendances inconnues refusés"
+  ],
+  "limite": "la délégation réelle relève du LOT 09"
+}

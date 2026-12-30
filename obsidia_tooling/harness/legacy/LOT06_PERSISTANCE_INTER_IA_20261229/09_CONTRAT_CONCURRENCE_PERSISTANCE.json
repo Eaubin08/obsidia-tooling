@@ -1,0 +1,29 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Écritures atomiques et concurrence",
+  "commandes": [
+    "--expected-version",
+    "--base-version"
+  ],
+  "qualifie_par": [
+    "T37",
+    "T38",
+    "T39",
+    "T40",
+    "T42"
+  ],
+  "reutilise": [
+    "lot05.Mutex (fondé sur acquire_lock du LOT 03)",
+    "lot05.Guarded (temporaire, fsync, remplacement, empreinte, version)"
+  ],
+  "regles": [
+    "Toute mutation relit le registre sous mutex : les mises à jour indépendantes sont conservées.",
+    "Version attendue périmée : refus.",
+    "Fichiers de preuve et paquets : jamais écrasés."
+  ],
+  "limites": [
+    "Protection coopérative : un programme externe peut écrire ; verify et les empreintes le détectent ensuite.",
+    "Partage réseau, dossier synchronisé et coupure électrique non testés.",
+    "Le registre LOT 05 et le registre LOT 06 ne sont pas modifiés dans une transaction unique."
+  ]
+}

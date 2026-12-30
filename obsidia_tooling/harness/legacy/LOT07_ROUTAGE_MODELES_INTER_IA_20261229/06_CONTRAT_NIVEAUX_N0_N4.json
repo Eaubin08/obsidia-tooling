@@ -1,0 +1,74 @@
+{
+  "schema": "lot07/niveaux/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "niveaux": {
+    "N0": "traitement déterministe, aucun modèle",
+    "N1": "modèle économique",
+    "N2": "modèle intermédiaire",
+    "N3": "modèle puissant",
+    "N4": "qualification critique indépendante : fonction et exigence d'indépendance, modèle N2 ou N3 selon difficulté et criticité"
+  },
+  "operations": {
+    "extraction": 1,
+    "classification": 1,
+    "reading": 1,
+    "references": 1,
+    "documentation": 1,
+    "transform": 1,
+    "local_analysis": 1,
+    "implementation": 2,
+    "bugfix": 2,
+    "cross_analysis": 2,
+    "refactor": 2,
+    "integration": 2,
+    "test_design": 2,
+    "investigation": 2,
+    "architecture": 3,
+    "convergence": 3,
+    "math": 3,
+    "proof": 3,
+    "contradiction_resolution": 3,
+    "scientific_design": 3,
+    "audit": 4,
+    "critical_security": 4,
+    "scientific_qualification": 4,
+    "independent_review": 4
+  },
+  "deterministes": {
+    "hash": "lot04",
+    "manifest": "script",
+    "inventory": "lot04",
+    "registry_search": "lot04",
+    "git_status": "lot03",
+    "git_history": "lot03",
+    "count": "script",
+    "tests_run": "script",
+    "contract_validation": "lot02",
+    "file_check": "script",
+    "checkpoint": "lot06",
+    "receipt": "lot06"
+  },
+  "planchers_difficulte": {
+    "LOW": 1,
+    "MEDIUM": 2,
+    "HIGH": 3,
+    "VERY_HIGH": 3
+  },
+  "planchers_criticite": {
+    "LOW": 1,
+    "MEDIUM": 1,
+    "HIGH": 2,
+    "CRITICAL": 3
+  },
+  "effort_par_niveau": {
+    "1": "LOW",
+    "2": "MEDIUM",
+    "3": "HIGH"
+  },
+  "regles": [
+    "le volume n'entre jamais dans le niveau",
+    "incertitude élevée : +1 jusqu'à N3",
+    "criticité CRITICAL : effort relevé d'un cran"
+  ]
+}

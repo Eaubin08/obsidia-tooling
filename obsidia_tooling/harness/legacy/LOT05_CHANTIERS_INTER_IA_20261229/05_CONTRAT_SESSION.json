@@ -1,0 +1,121 @@
+{
+  "title": "Session",
+  "version": "1.0.0",
+  "description": "Session déclarée ; son état observé est calculé, jamais stocké comme un fait.",
+  "validator": "LOT02/outils/referentiel.py: erreurs",
+  "type": "object",
+  "required": [
+    "id",
+    "environment",
+    "machine",
+    "process",
+    "active_chantier",
+    "active_history",
+    "consulted",
+    "run",
+    "model",
+    "effort",
+    "declared_at",
+    "last_activity",
+    "state",
+    "end_cause"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "environment": {
+      "type": "string",
+      "enum": [
+        "claude-code",
+        "codex",
+        "agy",
+        "terminal",
+        "script",
+        "worker",
+        "unknown"
+      ]
+    },
+    "machine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "process": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "active_chantier": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "active_history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "consulted": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "run": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "model": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effort": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "declared_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "last_activity": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "DECLARED",
+        "ENDED",
+        "INTERRUPTED"
+      ]
+    },
+    "end_cause": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "observed_states": {
+    "UNKNOWN": "session non déclarée ou sans élément",
+    "ACTIVE_VERIFIED": "processus déclaré vivant (même date de création) et activité récente",
+    "PROCESS_OBSERVED": "processus vivant, activité ancienne",
+    "ASSUMED_ACTIVE": "activité récente sans processus vérifiable",
+    "PROCESS_INACCESSIBLE": "autre machine ou accès refusé, activité ancienne",
+    "PROCESS_STOPPED": "processus déclaré absent",
+    "INTERRUPTED": "interruption établie",
+    "ENDED": "fin déclarée"
+  },
+  "rule": "Un processus présent n'identifie jamais un chantier. Aucune conversation n'est lue."
+}

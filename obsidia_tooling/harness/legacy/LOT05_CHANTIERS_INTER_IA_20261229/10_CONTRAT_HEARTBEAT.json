@@ -1,0 +1,76 @@
+{
+  "title": "Heartbeat",
+  "version": "1.0.0",
+  "description": "Dernier signe de vie déclaré d'un worker.",
+  "validator": "LOT02/outils/referentiel.py: erreurs",
+  "type": "object",
+  "required": [
+    "worker_id",
+    "session",
+    "at",
+    "machine",
+    "process",
+    "declared_state",
+    "step",
+    "evidence",
+    "next_check_seconds"
+  ],
+  "properties": {
+    "worker_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "machine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "process": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "declared_state": {
+      "type": "string",
+      "minLength": 1
+    },
+    "step": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "evidence": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "next_check_seconds": {
+      "type": [
+        "integer",
+        "number",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "observed": [
+    "ACTIVE",
+    "SILENT",
+    "STALE_HEARTBEAT",
+    "STOPPED",
+    "INACCESSIBLE",
+    "UNKNOWN"
+  ],
+  "thresholds": "silent_after_seconds et stale_after_seconds, par run, sinon moteur/config.json",
+  "service": "aucun ; consultation et reconcile à la demande"
+}

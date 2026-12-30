@@ -1,0 +1,14 @@
+{
+  "schema": "lot07/integration/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "mecanisme": "import en place du LOT 06, qui charge les LOT 05, 04, 03, 02 ; sys.dont_write_bytecode ; aucune copie de moteur",
+  "operations_reelles": {
+    "LOT02": "matrice de routage reprise dans exemples/catalogue.json ; contract02 via LOT05",
+    "LOT03": "n0-run git_status (T72)",
+    "LOT04": "n0-run hash et registry_search (T73)",
+    "LOT05": "chantiers, sessions déclarées, états (T50, T74)",
+    "LOT06": "handoff-plan et checkpoint (T66, T71, T75)"
+  },
+  "ecritures": "le LOT 07 n'écrit que son registre ; la passation passe par le moteur du LOT 06"
+}

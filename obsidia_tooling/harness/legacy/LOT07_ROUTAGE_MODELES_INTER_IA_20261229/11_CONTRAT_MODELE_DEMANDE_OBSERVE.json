@@ -1,0 +1,21 @@
+{
+  "schema": "lot07/modele_reel/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "distinctions": [
+    "recommended",
+    "requested",
+    "declared",
+    "observed",
+    "confirmed",
+    "UNKNOWN"
+  ],
+  "correspondance": "identifiant exact ou alias de famille ; sinon model_match=false",
+  "confirme": "exige une preuve",
+  "sources_possibles": {
+    "claude-code": "statusline model.id / effort.level (documentée, non configurée)",
+    "codex": "non vérifié",
+    "agy": "non vérifié"
+  },
+  "interdit": "interrompre une session ou prétendre changer son modèle"
+}

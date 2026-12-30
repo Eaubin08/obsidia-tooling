@@ -1,0 +1,19 @@
+{
+  "title": "Temps et progression",
+  "version": "1.0.0",
+  "fields": {
+    "requested_seconds": "durée demandée ou null",
+    "active_seconds": "mesure, états RUNNING seulement",
+    "suspended_seconds": "mesure, hors RUNNING après le premier départ",
+    "elapsed_seconds": "mesure depuis le premier départ",
+    "remaining_seconds_estimate": "demandée moins active ; estimation, jamais une mesure",
+    "time_elapsed": "vrai si l'estimation est nulle ; sans effet sur l'état",
+    "progress": {
+      "done": "étapes terminées",
+      "total": "ou null",
+      "percent": "null si total inconnu",
+      "basis": "MEASURED ou UNKNOWN"
+    }
+  },
+  "interruption": "le temps actif s'arrête au dernier heartbeat connu"
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "lot07/effort/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "abstraits": [
+    "MINIMAL",
+    "LOW",
+    "MEDIUM",
+    "HIGH",
+    "MAXIMAL",
+    "UNKNOWN"
+  ],
+  "natifs": {
+    "claude-code": {
+      "LOW": "low",
+      "MEDIUM": "medium",
+      "HIGH": "high",
+      "MAXIMAL": "max"
+    },
+    "codex": {
+      "LOW": "low",
+      "MEDIUM": "medium",
+      "HIGH": "high",
+      "MAXIMAL": "max"
+    },
+    "agy": {
+      "MINIMAL": "none",
+      "LOW": "low",
+      "MEDIUM": "medium",
+      "HIGH": "high",
+      "MAXIMAL": "max"
+    }
+  },
+  "repli": "niveau disponible immédiatement supérieur, sinon le plus haut inférieur, toujours signalé",
+  "inconnu": "aucun paramètre émis",
+  "note_agy": "l'effort est porté par l'identifiant du modèle listé par agy models",
+  "non_utilises": {
+    "claude-code": [
+      "xhigh"
+    ],
+    "codex": [
+      "xhigh",
+      "ultra"
+    ],
+    "agy": [
+      "xhigh"
+    ]
+  }
+}

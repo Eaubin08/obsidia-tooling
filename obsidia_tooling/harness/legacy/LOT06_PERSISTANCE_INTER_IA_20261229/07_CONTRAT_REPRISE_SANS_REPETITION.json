@@ -1,0 +1,42 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Reprise sans répétition",
+  "commandes": [
+    "operation-start",
+    "operation-reconcile",
+    "resume-plan"
+  ],
+  "qualifie_par": [
+    "T26",
+    "T27",
+    "T28",
+    "T51",
+    "T52"
+  ],
+  "identifiant": "sha256(chantier, campagne, action, ressources triées, intention normalisée)",
+  "classifications": [
+    "realisee",
+    "rejouable",
+    "non_rejouable_automatiquement",
+    "partiellement_realisee",
+    "a_verifier",
+    "effet_externe_inconnu"
+  ],
+  "verifications": {
+    "file-sha": "path|sha256",
+    "file-exists": "path",
+    "git-commit": "repo|sujet",
+    "git-remote": "repo|remote|branche|sha"
+  },
+  "regles": [
+    "Réalisée : redéclaration refusée (ALREADY_DONE).",
+    "Ouverte ou partielle : réconciliation obligatoire avant tout nouvel essai.",
+    "Réconciliation en lecture seule ; aucun effet n'est rejoué par le moteur.",
+    "Sans vérification automatique : résultat et preuve obligatoires."
+  ],
+  "limites": [
+    "Deux formulations différentes de la même intention donnent deux identifiants.",
+    "Une même action légitimement répétée dans une campagne doit porter une intention distincte.",
+    "git-commit cherche le sujet dans l'historique courant entier."
+  ]
+}

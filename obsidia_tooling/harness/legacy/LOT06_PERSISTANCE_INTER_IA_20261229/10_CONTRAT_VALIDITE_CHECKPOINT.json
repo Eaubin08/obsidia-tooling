@@ -1,0 +1,32 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Validité des checkpoints",
+  "commandes": [
+    "checkpoint-verify",
+    "checkpoint-recover"
+  ],
+  "qualifie_par": [
+    "T31",
+    "T32",
+    "T33",
+    "T34",
+    "T35",
+    "T36",
+    "T41"
+  ],
+  "etats_par_priorite": [
+    "UNAVAILABLE",
+    "CORRUPTED",
+    "INCOMPLETE",
+    "CONFLICT",
+    "STALE",
+    "UNKNOWN",
+    "VALID"
+  ],
+  "regles": [
+    "Le plus récent n'est pas réputé fiable : empreinte et champs sont revérifiés.",
+    "STALE : instructions, décisions, opérations, Git (dont contenu non commité) ou version postérieurs.",
+    "CONFLICT : responsabilité reprise, périmètre élargi, empreinte divergente, instructions contradictoires, schéma incompatible.",
+    "checkpoint-recover distingue dernier écrit et dernier intègre, réindexe les orphelins sur demande, ne restaure rien par-dessus le travail."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "version": "1.1.0",
+  "compare_states": [
+    "retained",
+    "modified",
+    "moved",
+    "missing",
+    "created",
+    "duplicated",
+    "transferred",
+    "archived",
+    "not_verifiable"
+  ],
+  "complete_when": "all required objects are currently verified and no required object is missing or unknown",
+  "snapshot": "registry export plus timestamp and source evidence",
+  "transfer": "compare before and after ids, locations, sizes and hashes",
+  "restore": "archive integrity is separate from restoration qualification",
+  "result_fields": [
+    "retained",
+    "modified",
+    "missing",
+    "created",
+    "moved",
+    "relocated_machine",
+    "transferred",
+    "archived",
+    "unverifiable",
+    "already_missing",
+    "duplicated",
+    "conservation_complete"
+  ],
+  "complete_rule": "scope not empty, nothing missing, nothing unverifiable; modified objects are listed separately",
+  "transferred_archived": "derived from transfere_* and archive_de relations only"
+}

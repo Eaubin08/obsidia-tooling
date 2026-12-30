@@ -1,0 +1,96 @@
+{
+  "title": "Verrou coopératif",
+  "version": "1.0.0",
+  "description": "Verrou d'une ressource précise. Le mutex court des registres réutilise acquire_lock et release_lock du LOT 03.",
+  "validator": "LOT02/outils/referentiel.py: erreurs",
+  "type": "object",
+  "required": [
+    "id",
+    "resource",
+    "raw",
+    "machine",
+    "mode",
+    "session",
+    "run",
+    "acquired_at",
+    "renewed_at",
+    "lease_seconds",
+    "state",
+    "history"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 1
+    },
+    "raw": {
+      "type": "string",
+      "minLength": 1
+    },
+    "machine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "exclusive",
+        "shared"
+      ]
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acquired_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "renewed_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lease_seconds": {
+      "type": [
+        "integer",
+        "number",
+        "null"
+      ]
+    },
+    "state": {
+      "type": "string",
+      "enum": [
+        "ACQUIRED",
+        "RELEASED"
+      ]
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "results": {
+    "ACQUIRED": "obtenu",
+    "BUSY": "même ressource tenue par une autre session",
+    "CONFLICT": "ressource contenante ou contenue verrouillée, ou déclarée en écriture ailleurs",
+    "EXPIRED": "bail dépassé ; non récupérable sans preuve",
+    "RELEASED": "libéré",
+    "UNKNOWN": "bail dépassé et propriétaire non observable"
+  },
+  "recovery": "lock-recover exige un processus propriétaire arrêté ou une session terminée ou interrompue ; l'âge seul ne suffit pas",
+  "lot03_note": "lock_status et reclaim_stale du LOT 03 ne sont pas utilisés : voir documentation/PROPOSITION_LOT03_OBSERVATION_PROCESSUS.md",
+  "limit": "n'empêche pas un programme non coopératif d'écrire"
+}

@@ -1,0 +1,77 @@
+{
+  "identite": {
+    "agent_id": "ag-a0-security-policy-verifier",
+    "nom": "Security Policy Verifier",
+    "version": "1.0.0",
+    "famille": "A0",
+    "role_canonique": "Verification Politique Autorite Securite LOT10"
+  },
+  "mission": {
+    "objectif": "Évaluer déterministement les autorisations, périmètres, provenances et contrôles PRE/POST via le moteur LOT10.",
+    "criteres_acceptation": [
+      "resultat_json_valide",
+      "decision_deterministe_sans_llm",
+      "recu_sha256_produit"
+    ]
+  },
+  "regles": {
+    "invariants": [
+      "KX108_ONLY=TRUE"
+    ],
+    "exclusions": [
+      "BRODY",
+      "KX108_IMPORTS"
+    ]
+  },
+  "contraintes": {
+    "budget_max": {
+      "octets_contexte": 65536
+    },
+    "duree_max_sec": 30
+  },
+  "capacites": {
+    "capacites_autorisees": [
+      "CAP-LOT10-POLICY-EVAL",
+      "CAP-PYTHON-SHA256"
+    ],
+    "mode_acces": "READ_ONLY_OR_ISOLATED"
+  },
+  "runtime": {
+    "runtime_id": "lot09-local-first-runner-v1",
+    "mode_invocation": "EPHEMERAL_ON_DEMAND",
+    "processus_permanent": false
+  },
+  "modele": {
+    "llm_requis": false,
+    "niveau_lot07": "N0",
+    "modele_cible": null
+  },
+  "autorite": {
+    "decision_authority": "KX108_ONLY",
+    "ecriture_autorisee": false,
+    "auto_qualification_interdite": true,
+    "self_grant_permissions": false,
+    "auto_elevation_interdite": true
+  },
+  "entrees": {
+    "schema_entrees": "lot09/mission-input/1"
+  },
+  "sorties": {
+    "schema_sorties": "lot09/mission-output/1"
+  },
+  "preuves": {
+    "sha256_requis": true,
+    "recu_requis": true
+  },
+  "cycle_de_vie": {
+    "etat_initial": "DECLARED",
+    "etats_autorises": [
+      "DECLARED",
+      "VALIDATED",
+      "READY",
+      "RUNNING",
+      "COMPLETED",
+      "HOLD"
+    ]
+  }
+}

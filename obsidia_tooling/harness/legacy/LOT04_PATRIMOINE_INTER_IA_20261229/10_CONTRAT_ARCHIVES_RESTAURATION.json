@@ -1,0 +1,45 @@
+{
+  "version": "1.1.0",
+  "fields": [
+    "location",
+    "format",
+    "size_bytes",
+    "sha256",
+    "manifest",
+    "declared_contents",
+    "verified_contents",
+    "date",
+    "source",
+    "restore_state",
+    "related_objects"
+  ],
+  "levels": [
+    "DECLARED",
+    "PRESENT",
+    "INTEGRITY_VERIFIED",
+    "CONTENTS_VERIFIED",
+    "RESTORATION_QUALIFIED"
+  ],
+  "rule": "never qualify backup restoration solely from archive integrity",
+  "supported_lab": "ZIP testzip; other formats report integrity UNKNOWN",
+  "restoration_evidence": {
+    "schema": "lot04/restore-check/1",
+    "accepted_when": [
+      "restore_executed is true",
+      "archive_sha256 equals current archive digest",
+      "every archive member covered",
+      "expected and restored digests equal"
+    ],
+    "content_basis": [
+      "declared_source_digests",
+      "archive_payload_only"
+    ]
+  },
+  "safety": [
+    "destination absent or empty",
+    "escaping member path refused",
+    "colliding member names refused"
+  ],
+  "trust_limit": "evidence is an unsigned local JSON file",
+  "implemented_levels": "CONTENTS_VERIFIED is reported through content_verified in the restore evidence, not as an archive-check level"
+}

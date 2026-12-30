@@ -1,0 +1,29 @@
+{
+  "schema": "lot07/repli/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "motifs": [
+    "MODEL_UNAVAILABLE",
+    "EFFORT_UNAVAILABLE",
+    "QUOTA_REACHED",
+    "QUOTA_UNKNOWN",
+    "PROVIDER_DOWN",
+    "CAPABILITY_MISSING",
+    "DETERMINISTIC_AVAILABLE",
+    "CHANTIER_SUSPENDED"
+  ],
+  "ordre": [
+    "N0 suffit-il ?",
+    "modèles compatibles disponibles",
+    "contraintes et criticité",
+    "quotas connus",
+    "alternative admissible",
+    "passation",
+    "suspension"
+  ],
+  "garanties": [
+    "le niveau requis n'est jamais abaissé par un repli de modèle",
+    "aucune autre IA n'est lancée"
+  ],
+  "limite": "CHANTIER_SUSPENDED est lu depuis le LOT 05 (HOLD_CHANTIER)"
+}

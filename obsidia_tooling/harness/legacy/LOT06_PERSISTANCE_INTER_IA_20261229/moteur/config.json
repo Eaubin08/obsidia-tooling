@@ -1,0 +1,9 @@
+{
+  "schema": "lot06/config/1",
+  "credit_reserve_percent": 8.0,
+  "credit_warning_percent": 25.0,
+  "checkpoint_interval_seconds": 900,
+  "result_max_chars": 2000,
+  "authorization_required": ["git.push", "git.tag", "delete", "external"],
+  "note": "Valeurs de départ. Aucun quota n'est interrogé : les crédits sont déclarés par l'appelant ou UNKNOWN."
+}

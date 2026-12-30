@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOT03 intervention registry",
+  "type": "object",
+  "required": [
+    "schema",
+    "sessions"
+  ],
+  "properties": {
+    "schema": {
+      "const": "lot03/concurrency/1"
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "campaign_id",
+          "repository",
+          "branch",
+          "worktree",
+          "paths",
+          "state",
+          "heartbeat"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "campaign_id": {
+            "type": "string"
+          },
+          "repository": {
+            "type": "string"
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "worktree": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "enum": [
+              "ACTIVE",
+              "PAUSED",
+              "DONE",
+              "INTERRUPTED"
+            ]
+          },
+          "heartbeat": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "title": "Protection des registres partagés",
+  "version": "1.0.0",
+  "applies_to": [
+    "registre LOT 05",
+    "registre patrimonial LOT 04 via la commande patrimoine"
+  ],
+  "sequence": [
+    "mutex LOT03 (répertoire atomique)",
+    "règlement d'une écriture interrompue",
+    "contrôle de version attendue",
+    "lecture de la dernière version",
+    "opération",
+    "validation",
+    "annonce pending",
+    "remplacement atomique et fsync",
+    "relecture de l'empreinte",
+    "version suivante"
+  ],
+  "sidecar": {
+    "file": "<registre>.version.json",
+    "fields": [
+      "version",
+      "sha256",
+      "updated_at",
+      "by",
+      "pending",
+      "incidents"
+    ]
+  },
+  "settle": {
+    "CONSISTENT": "empreinte connue",
+    "NEW": "première utilisation",
+    "INTERRUPTED_BEFORE_COMMIT": "ancienne version conservée",
+    "INTERRUPTED_AFTER_COMMIT": "nouvelle version finalisée",
+    "EXTERNAL_WRITE": "écriture hors protection, consignée comme incident"
+  },
+  "lot04": "moteur importé sans modification de ses fichiers ; Registry.save remplacé en mémoire",
+  "status": {
+    "implemented": true,
+    "tested": "laboratoire, processus distincts",
+    "used_by_the_three_ai": false
+  },
+  "limit": "une écriture directe par le moteur LOT 04 contourne la protection ; elle est détectée après coup, pas empêchée"
+}

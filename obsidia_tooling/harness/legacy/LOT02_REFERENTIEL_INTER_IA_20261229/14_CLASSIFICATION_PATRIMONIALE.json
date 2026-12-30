@@ -1,0 +1,169 @@
+{
+  "version": "0.1.0",
+  "regles_generales": [
+    "Classer ne supprime rien.",
+    "En cas de doute : la catégorie la plus protectrice.",
+    "Un nettoyage exige une mission qui le nomme, une liste, et une preuve de copie vérifiée ailleurs.",
+    "Un nom de dossier (tmp, old, backup) est un indice, pas une preuve."
+  ],
+  "unicite": {
+    "UNIQUE": "Aucune autre copie de même SHA-256 trouvée dans le périmètre inspecté",
+    "COPIE_EXACTE": "Même SHA-256 qu’une copie de référence désignée et lisible",
+    "VERSION_DIVERGENTE": "Même origine, contenu différent : traiter comme unique",
+    "LIEN": "Même contenu physique (lien dur) : ne libère pas d’espace si supprimé",
+    "INCONNU": "Non vérifié : traiter comme unique",
+    "preuve_exigee": "Chemin de la référence, SHA-256 des deux copies, date du contrôle. Un commit local non poussé ne compte pas comme copie distante."
+  },
+  "categories": [
+    {
+      "categorie": "sources_canoniques",
+      "criteres": "Dépôt et branche désignés comme référence",
+      "conservation": "Permanente",
+      "versionnement": "Git",
+      "synchronisation": "Dépôt distant vérifié par ls-remote",
+      "archivage": "Tag de version",
+      "conditions_nettoyage": "Jamais",
+      "tracabilite": "Commit, tag"
+    },
+    {
+      "categorie": "sources_historiques",
+      "criteres": "Ancienne version, branche ou donneur",
+      "conservation": "Permanente",
+      "versionnement": "Git ou bundle",
+      "synchronisation": "Distant ou archive avec empreinte",
+      "archivage": "Bundle ou zip avec SHA-256",
+      "conditions_nettoyage": "Jamais si unique",
+      "tracabilite": "Origine, date, SHA-256"
+    },
+    {
+      "categorie": "composants_fonctionnels",
+      "criteres": "Code exécuté par un produit",
+      "conservation": "Permanente",
+      "versionnement": "Git",
+      "synchronisation": "Avec sa source",
+      "archivage": "Avec sa version",
+      "conditions_nettoyage": "Jamais hors mission",
+      "tracabilite": "Commit, tests"
+    },
+    {
+      "categorie": "recherches",
+      "criteres": "Notes, hypothèses, réfutations comprises",
+      "conservation": "Permanente",
+      "versionnement": "Git",
+      "synchronisation": "Avec le chantier",
+      "archivage": "Avec le rapport",
+      "conditions_nettoyage": "Jamais",
+      "tracabilite": "Statut de preuve"
+    },
+    {
+      "categorie": "experimentations",
+      "criteres": "Essai isolé, candidat",
+      "conservation": "Jusqu’à décision écrite",
+      "versionnement": "Branche ou dossier daté",
+      "synchronisation": "Selon le chantier",
+      "archivage": "Résultat et configuration au minimum",
+      "conditions_nettoyage": "Décision écrite et résultats conservés",
+      "tracabilite": "Graine, configuration, reçu"
+    },
+    {
+      "categorie": "preuves",
+      "criteres": "Sortie brute, sceau, empreinte, certificat",
+      "conservation": "Permanente, sans retouche",
+      "versionnement": "Git si léger, sinon archive",
+      "synchronisation": "Obligatoire",
+      "archivage": "SHA-256 dans le reçu",
+      "conditions_nettoyage": "Jamais",
+      "tracabilite": "Commande, date, SHA-256"
+    },
+    {
+      "categorie": "tests",
+      "criteres": "Code ou données de test",
+      "conservation": "Permanente",
+      "versionnement": "Git",
+      "synchronisation": "Avec le code",
+      "archivage": "Avec le code",
+      "conditions_nettoyage": "Remplacement justifié",
+      "tracabilite": "Commit"
+    },
+    {
+      "categorie": "rapports",
+      "criteres": "Document de synthèse",
+      "conservation": "Permanente",
+      "versionnement": "Git",
+      "synchronisation": "Avec le chantier",
+      "archivage": "Avec les preuves",
+      "conditions_nettoyage": "Jamais si unique",
+      "tracabilite": "Sources citées"
+    },
+    {
+      "categorie": "recus",
+      "criteres": "JSON de clôture ou d’événement",
+      "conservation": "Permanente, jamais modifiés",
+      "versionnement": "Git",
+      "synchronisation": "Obligatoire",
+      "archivage": "Avec le chantier",
+      "conditions_nettoyage": "Jamais",
+      "tracabilite": "Identifiant du chantier"
+    },
+    {
+      "categorie": "archives",
+      "criteres": "zip, 7z, bundle",
+      "conservation": "Tant que la restauration n’est pas prouvée ailleurs",
+      "versionnement": "Hors Git ou release",
+      "synchronisation": "Empreinte distante identique",
+      "archivage": "Liste du contenu",
+      "conditions_nettoyage": "Copie distante vérifiée et restauration testée",
+      "tracabilite": "SHA-256, liste"
+    },
+    {
+      "categorie": "donnees_de_travail",
+      "criteres": "Base, corpus, état cumulatif",
+      "conservation": "Permanente si unique",
+      "versionnement": "Hors Git, manifeste dans Git",
+      "synchronisation": "Selon le volume",
+      "archivage": "Point de reprise",
+      "conditions_nettoyage": "Source retéléchargeable prouvée",
+      "tracabilite": "Manifeste, version"
+    },
+    {
+      "categorie": "donnees_temporaires",
+      "criteres": "Produites et relues dans un seul run",
+      "conservation": "Durée du run",
+      "versionnement": "Non",
+      "synchronisation": "Non",
+      "archivage": "Non",
+      "conditions_nettoyage": "Run clos, reçu écrit, aucune preuve dedans",
+      "tracabilite": "Nommées dans le reçu"
+    },
+    {
+      "categorie": "caches",
+      "criteres": "Reconstructible par une commande connue",
+      "conservation": "Aucune obligation",
+      "versionnement": "Non",
+      "synchronisation": "Non",
+      "archivage": "Non",
+      "conditions_nettoyage": "Commande de reconstruction connue, aucun processus actif",
+      "tracabilite": "Commande"
+    },
+    {
+      "categorie": "configurations",
+      "criteres": "Réglage d’outil ou de projet",
+      "conservation": "Permanente",
+      "versionnement": "Git si sans secret",
+      "synchronisation": "Par machine",
+      "archivage": "Copie datée avant changement",
+      "conditions_nettoyage": "Jamais en silence",
+      "tracabilite": "Copie et empreinte"
+    },
+    {
+      "categorie": "secrets",
+      "criteres": "Clé, jeton, mot de passe",
+      "conservation": "Par le fondateur",
+      "versionnement": "Jamais dans Git",
+      "synchronisation": "Jamais en clair",
+      "archivage": "Chiffré, hors dépôt",
+      "conditions_nettoyage": "Fondateur seul, LOT 10",
+      "tracabilite": "Emplacement et type, jamais la valeur"
+    }
+  ]
+}

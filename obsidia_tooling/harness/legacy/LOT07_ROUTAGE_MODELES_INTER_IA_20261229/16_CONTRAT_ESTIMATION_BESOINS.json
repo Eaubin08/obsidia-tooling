@@ -1,0 +1,21 @@
+{
+  "schema": "lot07/estimation/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "natures": [
+    "déclaré",
+    "mesure",
+    "estimation",
+    "inconnu"
+  ],
+  "sorties": [
+    "bytes",
+    "files",
+    "steps",
+    "context_tokens",
+    "duration_seconds (médiane de résultats comparables)",
+    "tokens: inconnu",
+    "quota_percent: inconnu"
+  ],
+  "interdit": "conversion caractères → tokens → crédits → %"
+}
