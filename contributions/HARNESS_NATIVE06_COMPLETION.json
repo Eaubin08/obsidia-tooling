@@ -1,0 +1,85 @@
+{
+  "schema": "obsidia-tooling/harness-native06-completion/1",
+  "base_commit": "555624817db596a049bd86acdaacc122bc39044d",
+  "source_pack_sha256": "e3d9f0d817324d95d8ceecd78413cb56438834ab0aa0bf3b88be5f4d6b39af60",
+  "ports": [
+    {
+      "source": "canonical/moteur/auditors.py",
+      "source_sha256": "6ff19ddf1f170e01cd83fd6339e6d2ec953de8113be668d91c29051e7a512bc3",
+      "destination": "obsidia_tooling/harness/auditors.py",
+      "destination_sha256": "5029f131d87e7e5ffc0e77d9b03a6bc38cc34736ffe7ee5e5aaefa046e8ede01",
+      "status": "PORT_CANDIDATE"
+    },
+    {
+      "source": "canonical/moteur/lot10_securite.py",
+      "source_sha256": "175735ea523e4bf8f446f2c9c0b45af2fa0d29649c68bd3f76b58b122fc61a99",
+      "destination": "obsidia_tooling/harness/lot10_securite.py",
+      "destination_sha256": "328e85741615334916fe6627dc19fac009a66995d9b20c30a27e621e4a8fee26",
+      "status": "PORT_CANDIDATE"
+    },
+    {
+      "source": "canonical/moteur/lot19_cli_anything.py",
+      "source_sha256": "ca022a1e0054e39884843c326a20d507fd6c9e5706eaa0ae2b3412bcc53d1b70",
+      "destination": "obsidia_tooling/harness/lot19_cli_anything.py",
+      "destination_sha256": "79cbdaecd105ce309d3b5f8bacea621f475089ca76d911fcd994c0735a5cd05a",
+      "status": "PORT_CANDIDATE"
+    },
+    {
+      "source": "canonical/moteur/lot21_coordination.py",
+      "source_sha256": "6c5942b94b7112d8108b9956a9b5dc2b00adbb649a346fff00caa820aa89b646",
+      "destination": "obsidia_tooling/harness/lot21_coordination.py",
+      "destination_sha256": "6cf248a513f7b6c087cb8050526595a1b51a2611d84d1c927c59074eba561f71",
+      "status": "PORT_CANDIDATE"
+    },
+    {
+      "source": "canonical/moteur/lot24_rust_contract.py",
+      "source_sha256": "68755483d6a5382341b11a4be3cdd61d29bfb6e6672be26e4894b0b73d5746c8",
+      "destination": "obsidia_tooling/harness/lot24_rust_contract.py",
+      "destination_sha256": "2464925a2355a5048659d14df80bb72cc74e6055d6d78ae0746a988ac6325bec",
+      "status": "PORT_CANDIDATE"
+    },
+    {
+      "source": "canonical/moteur/lot25_monitoring.py",
+      "source_sha256": "180968ebfdf722e4fcd3fee5f0333d3ad030421d3d1715f156bc86cc878c8aec",
+      "destination": "obsidia_tooling/harness/lot25_monitoring.py",
+      "destination_sha256": "cf04f8985a2f987ae4e7c28d1c4a92ff5f0aff2c47b10a61654e597f49c97eeb",
+      "status": "PORT_CANDIDATE"
+    },
+    {
+      "source": "canonical/moteur/lot26_global_freeze.py",
+      "source_sha256": "210b3f5a8a0b06010e28201f730878fafa78a6653d87ff0aadb0b48947725f95",
+      "destination": "obsidia_tooling/harness/lot26_global_freeze.py",
+      "destination_sha256": "9981a2f39ad0babfc9870f5b335fb805d5f21700e7128450e8f7815639c68608",
+      "status": "PORT_CANDIDATE"
+    }
+  ],
+  "qualification": {
+    "targeted_lab_pass": 12,
+    "historical_lab_pass": 49,
+    "historical_lab_blocked_missing_contract_json": 1,
+    "pytest_lab": "UNAVAILABLE",
+    "windows_full": "REQUIRED_BEFORE_APPLY"
+  },
+  "adaptations": {
+    "auditors": "explicit targets and pinned guard, optional version probe; detection heuristic, no OS sandbox",
+    "lot10_securite": "explicit store and audit paths; qualification runner external; authority not granted by packaging",
+    "lot19_cli_anything": "no default subprocess; ALLOW string insufficient; trusted executor required and responsible for actual authorization",
+    "lot21_coordination": "relative imports; persistent task ledger not an OS worker authority or exactly-once effect proof",
+    "lot24_rust_contract": "relative imports; snapshot only, no Rust runtime integration",
+    "lot25_monitoring": "relative imports; caller-provided heartbeat, notification payload only",
+    "lot26_global_freeze": "reject incomplete count and skips; founder authority remains pending"
+  },
+  "residual": [
+    "No automatic wiring to mission bus for new modules",
+    "Shared existing modules not overwritten; parity not established",
+    "LOT01 source completeness unverified",
+    "External CLI-Anything upstream failures remain",
+    "Current TDD/YAGNI and LOT23 evidence limits remain",
+    "No deployment, release, or freeze"
+  ],
+  "governance": {
+    "RELEASE": "HOLD",
+    "FREEZE": "PENDING_FOUNDER_AUTHORITY",
+    "DEPLOYMENT": "NONE"
+  }
+}
