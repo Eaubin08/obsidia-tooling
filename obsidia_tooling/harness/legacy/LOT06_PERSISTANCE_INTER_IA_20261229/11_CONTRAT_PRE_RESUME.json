@@ -1,0 +1,33 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "PRE-RESUME",
+  "commandes": [
+    "resume-check",
+    "resume-plan",
+    "resume-execute"
+  ],
+  "qualifie_par": [
+    "T43",
+    "T44",
+    "T45",
+    "T46",
+    "T47",
+    "T53",
+    "T63"
+  ],
+  "verdicts_par_priorite": [
+    "CONFLIT",
+    "SUSPENDRE",
+    "INFORMATION_INACCESSIBLE",
+    "RECONCILIER",
+    "VERIFIER_AVANT_REPRISE",
+    "REPRENDRE"
+  ],
+  "regles": [
+    "resume-check et resume-plan n'écrivent rien.",
+    "resume-execute n'accepte que REPRENDRE ; --acknowledge étend à VERIFIER_AVANT_REPRISE et RECONCILIER.",
+    "Seule action exécutée : la prise de responsabilité LOT 05 (et son reconcile sur arrêt prouvé), puis la trace.",
+    "Aucune session arrêtée, aucun verrou pris de force.",
+    "Une session source déclarée et non prouvée arrêtée bloque la reprise, même si le run est INTERRUPTED (règle LOT 05) : il faut session-end, une passation ou la preuve d'arrêt du processus."
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Instructions",
+  "commandes": [
+    "instruction-register",
+    "instruction-show",
+    "instruction-version",
+    "instruction-check"
+  ],
+  "qualifie_par": [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07"
+  ],
+  "enveloppe_commune": [
+    "id",
+    "kind",
+    "chantier",
+    "campaign",
+    "run",
+    "provenance",
+    "version",
+    "created_at",
+    "updated_at",
+    "state",
+    "refs",
+    "sha256"
+  ],
+  "types": [
+    "PRINCIPALE",
+    "ADDENDUM",
+    "CORRECTION",
+    "REMPLACEMENT"
+  ],
+  "etats": [
+    "ACTIVE",
+    "REPLACED"
+  ],
+  "regles": [
+    "Contenu conservé à l'octet près dans <registre>.blobs/<sha256>.",
+    "Une seule PRINCIPALE par chantier et campagne ; un complément désigne l'instruction à laquelle il se rapporte.",
+    "CORRECTION et REMPLACEMENT : autorité utilisateur et fichier de preuve obligatoires ; l'ancienne version reste conservée.",
+    "Applicable : ACTIVE, même chantier, campagne et run nuls ou égaux.",
+    "Contradiction : même clé AUTORISE et INTERDIT (lignes « AUTORISE: x » / « INTERDIT: x » ou --clause). Une CORRECTION liée prime sur sa cible pour la clé corrigée. Sinon les deux sources restent et aucune décision n'est inventée.",
+    "Un contenu ressemblant à un secret est refusé, jamais modifié."
+  ],
+  "limites": [
+    "Aucune détection sémantique des contradictions : seules les clauses déclarées sont comparées.",
+    "L'autorité « utilisateur » est déclarée ; la preuve n'est pas authentifiée."
+  ]
+}

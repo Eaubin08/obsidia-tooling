@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOT03 synchronization plan",
+  "type": "object",
+  "required": [
+    "action",
+    "remote"
+  ],
+  "properties": {
+    "action": {
+      "enum": [
+        "none",
+        "push_branch",
+        "push_tag",
+        "inspect_tag_divergence"
+      ]
+    },
+    "remote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "branch": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tag": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ahead": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "behind": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "remote_refs_queried": {
+      "type": "boolean"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "remote_relation": {
+      "enum": [
+        "unknown",
+        "new_remote_branch",
+        "synchronized",
+        "ahead",
+        "behind",
+        "divergent"
+      ]
+    }
+  }
+}

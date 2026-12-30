@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOT03 checkpoint",
+  "type": "object",
+  "required": [
+    "campaign_id",
+    "stage",
+    "selected",
+    "preexisting_index",
+    "dry_run"
+  ],
+  "properties": {
+    "campaign_id": {
+      "type": "string"
+    },
+    "stage": {
+      "type": "string"
+    },
+    "selected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "preexisting_index": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dry_run": {
+      "type": "boolean"
+    },
+    "head": {
+      "type": "string"
+    },
+    "committed_paths": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "lot07/qualification_independante/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "stades": [
+    "construction",
+    "test du constructeur",
+    "qualification déterministe",
+    "revue indépendante",
+    "qualification critique"
+  ],
+  "exigences": [
+    "environnement différent de l'auteur",
+    "session relectrice différente",
+    "critères définis avant et figés (criteria_sha256)",
+    "preuve empreinte",
+    "contre-exemples et reproductibilité"
+  ],
+  "limites": [
+    "l'indépendance entre environnements ne vérifie pas que la conclusion de l'auteur n'a pas été transmise",
+    "un changement de modèle dans la même campagne n'est pas une revue indépendante",
+    "LOT03 à 06 : revue différée au LOT 13"
+  ]
+}

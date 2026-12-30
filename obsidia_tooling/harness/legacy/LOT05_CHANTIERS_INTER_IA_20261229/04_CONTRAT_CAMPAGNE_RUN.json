@@ -1,0 +1,351 @@
+{
+  "title": "Campagne et run",
+  "version": "1.0.0",
+  "validator": "LOT02/outils/referentiel.py: erreurs",
+  "vocabulary": {
+    "chantier": "ouvrage durable",
+    "mission": "but confié, porté par une campagne",
+    "campagne": "ensemble de runs pour une mission",
+    "run": "exécution suivie par la machine à états",
+    "session": "instance d'un environnement IA ou script",
+    "worker": "processus déclaré qui exécute un run",
+    "etape": "unité de progression d'un run",
+    "operation": "commande journalisée",
+    "artefact": "fichier produit, avec empreinte",
+    "checkpoint": "point de reprise empreinté",
+    "recu": "clôture LOT02 receipt/1"
+  },
+  "campaign": {
+    "type": "object",
+    "required": [
+      "id",
+      "chantier_id",
+      "mission",
+      "instruction",
+      "created_at",
+      "closed"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$"
+      },
+      "chantier_id": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$"
+      },
+      "mission": {
+        "type": "string",
+        "minLength": 1
+      },
+      "instruction": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "created_at": {
+        "type": "string",
+        "minLength": 1
+      },
+      "closed": {
+        "type": [
+          "object",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "run": {
+    "type": "object",
+    "required": [
+      "id",
+      "campaign_id",
+      "chantier_id",
+      "state",
+      "responsible_session",
+      "sessions",
+      "machines",
+      "repository",
+      "remote",
+      "branch",
+      "worktree",
+      "replaces",
+      "created_at",
+      "transitions",
+      "timing",
+      "steps",
+      "heartbeat",
+      "thresholds",
+      "checkpoints",
+      "receipts",
+      "artifacts",
+      "objects",
+      "git",
+      "next_action"
+    ],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$"
+      },
+      "campaign_id": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$"
+      },
+      "chantier_id": {
+        "type": "string",
+        "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$"
+      },
+      "state": {
+        "type": "string",
+        "enum": [
+          "DECLARED",
+          "READY",
+          "RUNNING",
+          "PAUSED",
+          "INTERRUPTED",
+          "BLOCKED",
+          "HANDOFF_READY",
+          "HOLD",
+          "PARTIAL",
+          "COMPLETED",
+          "FAILED"
+        ]
+      },
+      "responsible_session": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "sessions": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "machines": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "repository": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "remote": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "branch": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "worktree": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "replaces": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "created_at": {
+        "type": "string",
+        "minLength": 1
+      },
+      "transitions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "cause",
+            "at",
+            "actor",
+            "evidence",
+            "checkpoint",
+            "next_action"
+          ],
+          "properties": {
+            "from": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "DECLARED",
+                "READY",
+                "RUNNING",
+                "PAUSED",
+                "INTERRUPTED",
+                "BLOCKED",
+                "HANDOFF_READY",
+                "HOLD",
+                "PARTIAL",
+                "COMPLETED",
+                "FAILED",
+                null
+              ]
+            },
+            "to": {
+              "type": "string",
+              "enum": [
+                "DECLARED",
+                "READY",
+                "RUNNING",
+                "PAUSED",
+                "INTERRUPTED",
+                "BLOCKED",
+                "HANDOFF_READY",
+                "HOLD",
+                "PARTIAL",
+                "COMPLETED",
+                "FAILED"
+              ]
+            },
+            "cause": {
+              "type": "string",
+              "minLength": 1
+            },
+            "at": {
+              "type": "string",
+              "minLength": 1
+            },
+            "actor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "evidence": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            },
+            "checkpoint": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "next_action": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "timing": {
+        "type": "object"
+      },
+      "steps": {
+        "type": "object"
+      },
+      "heartbeat": {
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "thresholds": {
+        "type": "object"
+      },
+      "checkpoints": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "receipts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "artifacts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "path",
+            "sha256"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "objects": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "git": {
+        "type": "object"
+      },
+      "next_action": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "additionalProperties": false
+  }
+}

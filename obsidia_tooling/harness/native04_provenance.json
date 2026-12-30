@@ -1,0 +1,14 @@
+{
+  "lot14_io_optimizer.py": {
+    "historical_source": "moteur/lot14_io_optimizer.py",
+    "historical_sha256": "700e50a178e09626cbb9977389500a685c7faaa14400a003a49e4f1dec5f24fa",
+    "integrated_sha256": "7f81739a8a70a75f64ec6a4c2ecdb2e251aca95e8b8108b71850be7009d6ae3b",
+    "adapted": true
+  },
+  "lot14_adapters.py": {
+    "historical_source": "adaptateurs/lot14_adapters.py",
+    "historical_sha256": "e7a73dfe7cf823f67e3d42993a0c031b9091fbddcc63b4f66ac3eba730d7cc2a",
+    "integrated_sha256": "83e7eb5e3a816cddb5eacaef438d2a3394aa00cd0a8ab061a32ff3cd09c22333",
+    "adapted": true
+  }
+}

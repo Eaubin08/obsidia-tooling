@@ -1,0 +1,95 @@
+{
+  "title": "Cycle de vie",
+  "version": "1.0.0",
+  "states": [
+    "DECLARED",
+    "READY",
+    "RUNNING",
+    "PAUSED",
+    "INTERRUPTED",
+    "BLOCKED",
+    "HANDOFF_READY",
+    "HOLD",
+    "PARTIAL",
+    "COMPLETED",
+    "FAILED"
+  ],
+  "transitions": {
+    "DECLARED": [
+      "READY",
+      "HOLD",
+      "BLOCKED"
+    ],
+    "READY": [
+      "RUNNING",
+      "HOLD",
+      "BLOCKED",
+      "HANDOFF_READY"
+    ],
+    "RUNNING": [
+      "PAUSED",
+      "INTERRUPTED",
+      "BLOCKED",
+      "HANDOFF_READY",
+      "COMPLETED",
+      "PARTIAL",
+      "FAILED",
+      "HOLD"
+    ],
+    "PAUSED": [
+      "RUNNING",
+      "INTERRUPTED",
+      "BLOCKED",
+      "HANDOFF_READY",
+      "PARTIAL",
+      "HOLD"
+    ],
+    "INTERRUPTED": [
+      "READY",
+      "RUNNING",
+      "HANDOFF_READY",
+      "PARTIAL",
+      "FAILED",
+      "HOLD"
+    ],
+    "BLOCKED": [
+      "READY",
+      "RUNNING",
+      "HANDOFF_READY",
+      "PARTIAL",
+      "FAILED",
+      "HOLD"
+    ],
+    "HANDOFF_READY": [
+      "RUNNING",
+      "PARTIAL",
+      "HOLD"
+    ],
+    "HOLD": [
+      "READY"
+    ],
+    "PARTIAL": [
+      "READY"
+    ],
+    "COMPLETED": [],
+    "FAILED": []
+  },
+  "transition_fields": [
+    "from",
+    "to",
+    "cause",
+    "at",
+    "actor",
+    "evidence",
+    "checkpoint",
+    "next_action"
+  ],
+  "rules": [
+    "COMPLETED exige un reçu COMPLETED enregistré pour ce run, inchangé sur disque.",
+    "Un temps restant nul ne provoque aucune transition.",
+    "Un worker arrêté avec preuve donne INTERRUPTED, jamais COMPLETED ni FAILED.",
+    "Un état indéterminé ne provoque aucune transition.",
+    "Seule la session responsable, ou la réconciliation avec preuve, fait évoluer un run ; un humain peut poser HOLD ou le lever."
+  ],
+  "campaign_state": "dérivé des runs non remplacés ; COMPLETED seulement après campaign-close"
+}

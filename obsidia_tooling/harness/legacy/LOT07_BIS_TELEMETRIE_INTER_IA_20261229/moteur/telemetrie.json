@@ -1,0 +1,1 @@
+{"write_interval_seconds": 30, "max_history_bytes": 262144, "max_sessions": 20, "freshness_seconds": {"quota_rolling_5h": 900, "quota_weekly": 21600, "model": 3600, "context": 900, "catalog": 604800}}

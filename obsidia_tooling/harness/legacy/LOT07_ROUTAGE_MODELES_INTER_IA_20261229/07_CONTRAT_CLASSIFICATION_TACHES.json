@@ -1,0 +1,64 @@
+{
+  "schema": "lot07/classification/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "champs": {
+    "obligatoires": [
+      "objective",
+      "operation_type"
+    ],
+    "valeurs": {
+      "difficulty": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "VERY_HIGH",
+        "UNKNOWN"
+      ],
+      "criticality": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "CRITICAL"
+      ],
+      "novelty": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "VERY_HIGH",
+        "UNKNOWN"
+      ],
+      "uncertainty": [
+        "LOW",
+        "MEDIUM",
+        "HIGH",
+        "VERY_HIGH",
+        "UNKNOWN"
+      ]
+    },
+    "autres": [
+      "reversible",
+      "impact",
+      "depends_on",
+      "needs_reasoning",
+      "needs_interpretation",
+      "independent_review",
+      "deterministic",
+      "volume",
+      "constraints",
+      "expected_proofs",
+      "required_capabilities",
+      "author_provider",
+      "author_session",
+      "criteria"
+    ]
+  },
+  "ambiguites": [
+    "type inconnu",
+    "difficulté inconnue sous N3",
+    "opération simple à difficulté élevée",
+    "N4 sans critères définis avant"
+  ],
+  "effet": "AMBIGUOUS puis NEEDS_RECLASSIFICATION : aucun modèle proposé",
+  "immuabilite": "une tâche enregistrée ne change pas en silence"
+}

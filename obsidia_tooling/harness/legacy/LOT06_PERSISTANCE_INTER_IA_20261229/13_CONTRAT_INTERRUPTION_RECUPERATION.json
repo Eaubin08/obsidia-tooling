@@ -1,0 +1,33 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Interruption et récupération",
+  "commandes": [
+    "checkpoint-create",
+    "checkpoint-recover",
+    "resume-execute"
+  ],
+  "qualifie_par": [
+    "T40",
+    "T46",
+    "T47",
+    "T48",
+    "T49",
+    "T50"
+  ],
+  "cas": {
+    "fermeture normale": "T46",
+    "interruption utilisateur": "T24, T43",
+    "fermeture brutale / processus arrêté": "T47",
+    "ordinateur indisponible": "T63 (simulé)",
+    "perte de connexion": "non simulée séparément : un distant inaccessible donne UNKNOWN à la réconciliation",
+    "épuisement des crédits": "T48 (déclaré)",
+    "changement de modèle": "T49",
+    "changement de session": "T50",
+    "changement d'IA": "T54-T57 (sessions simulées)",
+    "changement de machine": "T62 (simulé)"
+  },
+  "regles": [
+    "Checkpoint périodique configurable et avant opération critique.",
+    "Ce qui n'a jamais été persisté avant un arrêt brutal est perdu."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Paquet de reprise minimal",
+  "commandes": [
+    "bundle-export",
+    "bundle-import",
+    "verify --bundle"
+  ],
+  "qualifie_par": [
+    "T58",
+    "T59",
+    "T60",
+    "T61",
+    "T64",
+    "T65"
+  ],
+  "champs": [
+    "schema",
+    "generated_at",
+    "version",
+    "chantier",
+    "campaign",
+    "run",
+    "mission",
+    "source_machine",
+    "source_repository",
+    "instructions",
+    "contradictions",
+    "decisions",
+    "constraints",
+    "operations",
+    "done",
+    "remaining",
+    "proofs",
+    "files",
+    "state",
+    "blockers",
+    "next_action",
+    "checkpoint",
+    "sha256"
+  ],
+  "regles": [
+    "Instructions incluses intégralement ; le reste référencé par chemin et empreinte.",
+    "Markdown rendu de façon déterministe depuis le JSON, sans résumé.",
+    "Champ absent ou non prévu, empreinte divergente, principale absente : refus total.",
+    "L'import n'exécute rien et ne prend aucune responsabilité."
+  ],
+  "limites": [
+    "L'empreinte détecte l'altération accidentelle, pas un auteur malveillant qui la recalcule (hors contenus d'instruction et objets eux-mêmes empreints).",
+    "Les preuves et fichiers ne sont pas transférés."
+  ]
+}

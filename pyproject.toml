@@ -12,8 +12,12 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7.0"]
+harness-crypto = ["cryptography>=41"]
 
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["obsidia_tooling*"]
 exclude = ["schemas*", "examples*", "tests*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.csv", "*.md"]

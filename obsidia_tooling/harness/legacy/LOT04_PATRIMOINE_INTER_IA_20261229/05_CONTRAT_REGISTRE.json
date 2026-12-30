@@ -1,0 +1,64 @@
+{
+  "version": "1.1.0",
+  "storage": {
+    "format": "JSON UTF-8",
+    "default": "patrimoine.json",
+    "atomic_write": true,
+    "service": "none"
+  },
+  "entities": [
+    "objects",
+    "locations",
+    "relations",
+    "machines",
+    "history"
+  ],
+  "operations": {
+    "read": [
+      "search",
+      "locate",
+      "duplicates",
+      "versions",
+      "relations",
+      "classify",
+      "export",
+      "snapshot",
+      "compare",
+      "archive-check",
+      "git-status",
+      "resume"
+    ],
+    "mutate_registry": [
+      "register",
+      "inventory",
+      "relation",
+      "declare-location",
+      "import",
+      "verify",
+      "pre-run",
+      "post-run"
+    ],
+    "write_files_only": [
+      "restore-check",
+      "receipt"
+    ],
+    "simulation": "--dry-run writes neither registry nor output files"
+  },
+  "incremental": {
+    "identity": "id kept per machine and path; a diverging copy becomes a separate object",
+    "hash_cache": "register --incremental and inventory reuse a verified digest when size and mtime are unchanged; last_verified is not refreshed",
+    "limit": "a change preserving both size and mtime is only found by verify"
+  },
+  "safety": {
+    "delete_command": false,
+    "git_add": false,
+    "transfer": false,
+    "default_registry_empty": true
+  },
+  "import": "merge of an export; any identity conflict rejects the whole import",
+  "exit_codes": {
+    "0": "success",
+    "1": "negative finding (absence, modification, corruption, incomplete)",
+    "2": "error, operation refused"
+  }
+}

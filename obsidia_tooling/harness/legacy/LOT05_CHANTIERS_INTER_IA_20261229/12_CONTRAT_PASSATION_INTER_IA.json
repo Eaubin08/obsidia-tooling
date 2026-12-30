@@ -1,0 +1,110 @@
+{
+  "title": "Passation",
+  "version": "1.0.0",
+  "description": "Transfert explicite de la responsabilité d'écriture d'un run. Le document contient une reprise LOT02 reprise/1 valide.",
+  "validator": "LOT02/outils/referentiel.py: erreurs",
+  "type": "object",
+  "required": [
+    "id",
+    "run",
+    "source_session",
+    "to_environment",
+    "to_session",
+    "status",
+    "proposed_at",
+    "accepted_at",
+    "accepted_by",
+    "document",
+    "locks"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$"
+    },
+    "source_session": {
+      "type": "string",
+      "minLength": 1
+    },
+    "to_environment": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "claude-code",
+        "codex",
+        "agy",
+        null
+      ]
+    },
+    "to_session": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "PROPOSED",
+        "ACCEPTED"
+      ]
+    },
+    "proposed_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accepted_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "accepted_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "document": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": true
+    },
+    "locks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "additionalProperties": false,
+  "document_fields": [
+    "reprise (LOT02/06_CONTRAT_REPRISE.json)",
+    "instruction (path, sha256)",
+    "scope",
+    "locks",
+    "source_run",
+    "source_session"
+  ],
+  "rule": "une seule acceptation ; les verrous du run suivent la responsabilité ; reprise approfondie : LOT 06"
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "lot07/quotas/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "champs": [
+    "provider",
+    "group",
+    "window",
+    "window_minutes",
+    "remaining_pct",
+    "upper_bound_pct",
+    "unit",
+    "measured_at",
+    "reset_at",
+    "state",
+    "proof"
+  ],
+  "fenetres": [
+    "session",
+    "rolling_5h",
+    "daily",
+    "weekly",
+    "monthly",
+    "model_specific",
+    "other"
+  ],
+  "regles": [
+    "une mesure par ligne, l'historique est conservé",
+    "aucune addition entre fenêtres ou groupes",
+    "aucune conversion % vers tokens ou euros",
+    "aucun prix API assimilé à l'abonnement"
+  ]
+}

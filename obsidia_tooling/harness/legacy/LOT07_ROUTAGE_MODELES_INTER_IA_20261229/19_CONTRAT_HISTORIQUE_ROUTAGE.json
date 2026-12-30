@@ -1,0 +1,32 @@
+{
+  "schema": "lot07/historique/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "collections": [
+    "providers",
+    "capabilities",
+    "models",
+    "tasks",
+    "quotas",
+    "routes",
+    "observations",
+    "results",
+    "changes"
+  ],
+  "route": [
+    "inputs",
+    "inputs_sha256",
+    "decision",
+    "decision_sha256",
+    "previous",
+    "motive"
+  ],
+  "commandes": [
+    "history-show",
+    "receipt",
+    "export",
+    "import",
+    "verify"
+  ],
+  "apprentissage": "aucun ; les règles changent par fichier versionné, jamais par un succès"
+}

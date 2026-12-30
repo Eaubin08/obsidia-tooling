@@ -1,0 +1,44 @@
+{
+  "schema": "lot07/decision/1",
+  "moteur": "moteur/lot07_routage.py",
+  "regles_version": "1.0.0",
+  "verdicts": [
+    "ROUTE_DETERMINISTIC",
+    "ROUTE_MODEL",
+    "ROUTE_ALTERNATIVE",
+    "HOLD_QUOTA",
+    "HOLD_CAPABILITY",
+    "HOLD_CRITICALITY",
+    "HOLD_CHANTIER",
+    "NEEDS_RECLASSIFICATION",
+    "UNKNOWN"
+  ],
+  "sorties": [
+    "level",
+    "environment",
+    "model",
+    "effort",
+    "alternative",
+    "justification",
+    "rejected",
+    "constraints",
+    "quota",
+    "availability",
+    "command",
+    "limits",
+    "escalate_if",
+    "fallback_if",
+    "rules_version"
+  ],
+  "ordre": [
+    "chantier suspendu",
+    "ambiguïté",
+    "N0",
+    "compatibilité (niveau, contraintes, capacités, contexte, indépendance)",
+    "disponibilité, échecs, quota",
+    "tri : pas de passation en cours, plus petit niveau suffisant, environnement pilote, coût relatif, quota connu, disponibilité prouvée"
+  ],
+  "reproductibilite": "decide() est pure ; les entrées sont figées dans la route et rejouées par route-verify",
+  "autorite": "recommandation : aucune exécution, aucune autorité sur les projets scientifiques",
+  "cout_relatif": "estimation déclarée dans le catalogue ; il n'est pas comparable entre abonnements et ne sert qu'à ordonner"
+}

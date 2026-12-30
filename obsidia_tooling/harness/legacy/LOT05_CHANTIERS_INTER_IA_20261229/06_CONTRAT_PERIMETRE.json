@@ -1,0 +1,127 @@
+{
+  "title": "Périmètre",
+  "version": "1.0.0",
+  "description": "Intentions de lecture et d'écriture d'une session.",
+  "validator": "LOT02/outils/referentiel.py: erreurs",
+  "type": "object",
+  "required": [
+    "id",
+    "session",
+    "run",
+    "machine",
+    "repository",
+    "remote",
+    "branch",
+    "worktree",
+    "write",
+    "read",
+    "shared",
+    "exclude",
+    "operations",
+    "expires_at",
+    "updated_at",
+    "history"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "session": {
+      "type": "string",
+      "minLength": 1
+    },
+    "run": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "machine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repository": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "remote": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "branch": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "worktree": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "write": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "read": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "shared": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "exclude": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "expires_at": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "updated_at": {
+      "type": "string",
+      "minLength": 1
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "verdicts": {
+    "INDEPENDENT": "aucun recouvrement",
+    "CONCURRENT_READ": "lectures communes",
+    "SHARED_WRITE": "écriture sur une ressource déclarée partagée : verrou requis",
+    "POTENTIAL_COLLISION": "dossier contenant, lecture contre écriture, ou même dépôt et branche ailleurs",
+    "REAL_COLLISION": "même chemin en écriture",
+    "UNKNOWN": "périmètre absent ou vide"
+  },
+  "paths": "absolus, relatifs au dépôt, ou {RACINE}/... résolus par la configuration de la machine",
+  "limit": "coopératif : une session non déclarée est invisible"
+}

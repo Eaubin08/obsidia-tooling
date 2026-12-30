@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LOT03 POST-RUN",
+  "type": "object",
+  "required": [
+    "schema",
+    "campaign_id",
+    "run_id",
+    "captured_at",
+    "pre_head",
+    "post_head",
+    "delta",
+    "preexisting",
+    "final_inventory"
+  ],
+  "properties": {
+    "schema": {
+      "const": "lot03/post-run/1"
+    },
+    "campaign_id": {
+      "type": "string"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "captured_at": {
+      "type": "string"
+    },
+    "pre_head": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "post_head": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "delta": {
+      "type": "object"
+    },
+    "preexisting": {
+      "type": "object"
+    },
+    "final_inventory": {
+      "type": "object"
+    }
+  }
+}

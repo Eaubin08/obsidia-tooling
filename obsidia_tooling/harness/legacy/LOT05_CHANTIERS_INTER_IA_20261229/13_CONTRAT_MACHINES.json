@@ -1,0 +1,46 @@
+{
+  "title": "Machine",
+  "version": "1.0.0",
+  "description": "Étend LOT04/08_CONTRAT_MACHINES_EMPLACEMENTS.json par les racines locales.",
+  "validator": "LOT02/outils/referentiel.py: erreurs",
+  "type": "object",
+  "required": [
+    "id",
+    "identity",
+    "availability",
+    "roots",
+    "last_seen"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "identity": {
+      "type": "string",
+      "enum": [
+        "VERIFIED",
+        "DECLARED"
+      ]
+    },
+    "availability": {
+      "type": "string",
+      "enum": [
+        "LOCAL",
+        "DECLARED",
+        "UNAVAILABLE"
+      ]
+    },
+    "roots": {
+      "type": "object"
+    },
+    "last_seen": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "rule": "VERIFIED seulement pour la machine qui exécute la commande ; hors ligne ne signifie ni perdu ni interrompu ; aucune connexion ni transfert"
+}

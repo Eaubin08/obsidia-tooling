@@ -1,0 +1,34 @@
+{
+  "schema": "lot13/unified-agents-registry/1",
+  "note": "Unifie les agents LOT09_BIS, LOT11 (9 A0) et LOT12 (10 A0) sans additionner artificiellement leurs compteurs.",
+  "agent_groups": {
+    "LOT09_BIS": ["ag-a0-security-policy-verifier"],
+    "LOT11": [
+      "ag-lot11-resource-inventory",
+      "ag-lot11-process-observer",
+      "ag-lot11-runtime-availability",
+      "ag-lot11-capability-detector",
+      "ag-lot11-local-scheduler",
+      "ag-lot11-resource-allocator",
+      "ag-lot11-campaign-monitor",
+      "ag-lot11-persistence-recovery",
+      "ag-lot11-integrity-verifier"
+    ],
+    "LOT12": [
+      "ag-lot12-phase-controller",
+      "ag-lot12-obligation-verifier",
+      "ag-lot12-completeness-controller",
+      "ag-lot12-destination-resolver",
+      "ag-lot12-dependency-verifier",
+      "ag-lot12-progression-controller",
+      "ag-lot12-deferred-anomaly-manager",
+      "ag-lot12-cumulative-qualifier",
+      "ag-lot12-stabilization-tracker",
+      "ag-lot12-closure-controller"
+    ],
+    "LOT14": [
+      "ag-lot14-io-optimizer"
+    ]
+  },
+  "llm_policy": "A0 deterministic zero-LLM by default; A1/A2/A3 only when deterministic mechanisms insufficient"
+}

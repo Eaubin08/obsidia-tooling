@@ -1,0 +1,16 @@
+{
+  "schema": "lot07bis/freshness/1",
+  "secondes": {
+    "quota_rolling_5h": 900,
+    "quota_weekly": 21600,
+    "model": 3600,
+    "context": 900,
+    "catalog": 604800
+  },
+  "regles": [
+    "ancienne : STALE, origine conservée",
+    "recharge dépassée sans nouvelle mesure : STALE, non confirmée",
+    "Claude : measured_at ne change qu'avec de nouvelles valeurs d'usage ; à la première capture, date du transcript",
+    "réserve : règles de fraîcheur du LOT 07 en plus"
+  ]
+}

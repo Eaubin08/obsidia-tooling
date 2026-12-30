@@ -1,0 +1,60 @@
+{
+  "version": "1.1.0",
+  "engine": {
+    "path": "../LOT03_DISCIPLINE_GIT_INTER_IA_20261229/moteur/lot03_git.py",
+    "reuse": [
+      "inventory",
+      "pre_run",
+      "post_run",
+      "run_git"
+    ],
+    "bytecode": "not written beside LOT03"
+  },
+  "git_states": [
+    "TRACKED",
+    "UNTRACKED",
+    "MODIFIED",
+    "STAGED",
+    "COMMITTED",
+    "UNKNOWN"
+  ],
+  "sync_states": [
+    "SYNCED",
+    "NOT_PUSHED",
+    "REMOTE_UNKNOWN",
+    "UNKNOWN"
+  ],
+  "campaign_links": [
+    "PRE-RUN",
+    "CHECKPOINT",
+    "POST-RUN",
+    "RECEIPT"
+  ],
+  "registration": "does not stage or commit files",
+  "missing_engine": "explicit UNAVAILABLE",
+  "object_states_produced": [
+    "UNTRACKED",
+    "MODIFIED",
+    "STAGED",
+    "COMMITTED",
+    "UNKNOWN"
+  ],
+  "object_sync_produced": [
+    "SYNCED",
+    "NOT_PUSHED",
+    "REMOTE_UNKNOWN",
+    "UNKNOWN"
+  ],
+  "repository_sync_states": [
+    "SYNCED",
+    "BEHIND",
+    "NOT_PUSHED",
+    "NO_REMOTE",
+    "NO_UPSTREAM",
+    "REMOTE_UNKNOWN",
+    "UNKNOWN"
+  ],
+  "synced_rule": "requires a successful remote query; a cached remote ref is not enough",
+  "campaign_evidence": "<output>.lot03.json holds the original LOT03 PRE-RUN and POST-RUN, referenced by SHA-256",
+  "checkpoint": "LOT03 checkpoint command is used directly; LOT04 does not wrap it"
+}

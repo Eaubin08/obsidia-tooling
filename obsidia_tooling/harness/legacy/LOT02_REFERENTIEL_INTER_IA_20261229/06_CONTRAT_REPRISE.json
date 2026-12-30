@@ -1,0 +1,565 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Contrat de reprise et de passation",
+  "description": "Suffit à reprendre un chantier sans relire les conversations. Version lisible : outils/referentiel.py rendre.",
+  "version_contrat": "1.0.0",
+  "type": "object",
+  "required": [
+    "contrat",
+    "chantier_id",
+    "mission",
+    "objectif",
+    "statut",
+    "ecrit_le",
+    "auteur",
+    "etat_initial",
+    "etat_actuel",
+    "decisions_validees",
+    "taches_terminees",
+    "taches_restantes",
+    "fichiers_modifies",
+    "nouveaux_fichiers",
+    "tests",
+    "preuves",
+    "commits",
+    "blocages",
+    "prochaine_action"
+  ],
+  "properties": {
+    "contrat": {
+      "type": "string",
+      "enum": [
+        "reprise/1"
+      ]
+    },
+    "chantier_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9_.-]{2,63}$",
+      "description": "Identifiant stable, jamais réutilisé"
+    },
+    "mission": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objectif": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statut": {
+      "type": "string",
+      "enum": [
+        "EN_COURS",
+        "COMPLETED",
+        "PARTIAL",
+        "BLOCKED",
+        "INTERRUPTED",
+        "HOLD",
+        "FAILED"
+      ]
+    },
+    "ecrit_le": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}(T\\d{2}:\\d{2}(:\\d{2})?([+-]\\d{2}:\\d{2}|Z))?$"
+    },
+    "auteur": {
+      "type": "object",
+      "required": [
+        "environnement"
+      ],
+      "properties": {
+        "environnement": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "codex",
+            "agy",
+            "humain",
+            "script"
+          ]
+        },
+        "modele": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effort": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "session": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "cause": {
+      "type": "string",
+      "enum": [
+        "ETAPE",
+        "CONTEXTE_PLEIN",
+        "COMPACTION",
+        "INTERRUPTION",
+        "QUOTA",
+        "REDEMARRAGE",
+        "CHANGEMENT_MACHINE",
+        "CHANGEMENT_MODELE",
+        "TRANSFERT"
+      ]
+    },
+    "etat_initial": {
+      "type": "object",
+      "required": [
+        "depot",
+        "branche",
+        "head"
+      ],
+      "properties": {
+        "machine": {
+          "type": "string"
+        },
+        "depot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branche": {
+          "type": "string",
+          "minLength": 1
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{7,64}|AUCUN)$"
+        },
+        "worktree": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modifies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "non_suivis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "stashs": {
+          "type": "integer"
+        },
+        "tags_locaux_non_pousses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "commits_non_pousses": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "methode_verification_distante": {
+          "type": "string",
+          "enum": [
+            "ls-remote",
+            "references-locales",
+            "non-verifie"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "etat_actuel": {
+      "type": "object",
+      "required": [
+        "depot",
+        "branche",
+        "head"
+      ],
+      "properties": {
+        "machine": {
+          "type": "string"
+        },
+        "depot": {
+          "type": "string",
+          "minLength": 1
+        },
+        "remote": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branche": {
+          "type": "string",
+          "minLength": 1
+        },
+        "head": {
+          "type": "string",
+          "pattern": "^([0-9a-f]{7,64}|AUCUN)$"
+        },
+        "worktree": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "modifies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "non_suivis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "stashs": {
+          "type": "integer"
+        },
+        "tags_locaux_non_pousses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "commits_non_pousses": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "methode_verification_distante": {
+          "type": "string",
+          "enum": [
+            "ls-remote",
+            "references-locales",
+            "non-verifie"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "decisions_validees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "decision",
+          "par"
+        ],
+        "properties": {
+          "decision": {
+            "type": "string",
+            "minLength": 1
+          },
+          "par": {
+            "type": "string",
+            "minLength": 1
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "taches_terminees": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "taches_restantes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "fichiers_lus_pertinents": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "fichiers_modifies": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "nouveaux_fichiers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "commande",
+          "resultat"
+        ],
+        "properties": {
+          "commande": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resultat": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NON_EXECUTE",
+              "PARTIEL"
+            ]
+          },
+          "preuve": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "preuves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "chemin"
+        ],
+        "properties": {
+          "chemin": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "rapports": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "commits": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sha",
+          "message"
+        ],
+        "properties": {
+          "sha": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,64}$"
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pousse": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "blocages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "dependances": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "prochaine_action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transfert": {
+      "type": "object",
+      "required": [
+        "vers",
+        "statut_transfert"
+      ],
+      "properties": {
+        "vers": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "codex",
+            "agy",
+            "humain",
+            "script"
+          ]
+        },
+        "statut_transfert": {
+          "type": "string",
+          "enum": [
+            "PROPOSE",
+            "ACCEPTE",
+            "REFUSE"
+          ]
+        },
+        "motif": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "examples": [
+    {
+      "contrat": "reprise/1",
+      "chantier_id": "EXEMPLE-01",
+      "mission": "Exemple fictif",
+      "objectif": "Montrer la forme",
+      "statut": "EN_COURS",
+      "ecrit_le": "2026-12-29T08:00:00+01:00",
+      "auteur": {
+        "environnement": "claude-code",
+        "modele": "claude-opus-5-6",
+        "effort": null,
+        "session": null
+      },
+      "cause": "QUOTA",
+      "etat_initial": {
+        "machine": "portable-u300",
+        "depot": "C:/exemple/depot",
+        "remote": "origin",
+        "branche": "mission/exemple",
+        "head": "0123456789abcdef0123456789abcdef01234567",
+        "worktree": null,
+        "modifies": [],
+        "non_suivis": [],
+        "stashs": 0,
+        "tags_locaux_non_pousses": [],
+        "commits_non_pousses": 1,
+        "methode_verification_distante": "non-verifie"
+      },
+      "etat_actuel": {
+        "machine": "portable-u300",
+        "depot": "C:/exemple/depot",
+        "remote": "origin",
+        "branche": "mission/exemple",
+        "head": "0123456789abcdef0123456789abcdef01234567",
+        "worktree": null,
+        "modifies": [],
+        "non_suivis": [],
+        "stashs": 0,
+        "tags_locaux_non_pousses": [],
+        "commits_non_pousses": 1,
+        "methode_verification_distante": "non-verifie"
+      },
+      "decisions_validees": [
+        {
+          "decision": "Conserver le Full Access de Codex",
+          "par": "fondateur",
+          "date": "2026-12-29"
+        }
+      ],
+      "taches_terminees": [
+        "Inventaire"
+      ],
+      "taches_restantes": [
+        "Tests"
+      ],
+      "fichiers_lus_pertinents": [],
+      "fichiers_modifies": [
+        "a.py"
+      ],
+      "nouveaux_fichiers": [],
+      "tests": [
+        {
+          "commande": "pytest -q",
+          "resultat": "NON_EXECUTE",
+          "preuve": null,
+          "detail": null
+        }
+      ],
+      "preuves": [],
+      "rapports": [],
+      "commits": [],
+      "tags": [],
+      "blocages": [],
+      "dependances": [],
+      "prochaine_action": "Exécuter les tests",
+      "transfert": {
+        "vers": "codex",
+        "statut_transfert": "PROPOSE",
+        "motif": "Quota"
+      }
+    }
+  ]
+}

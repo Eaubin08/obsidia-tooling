@@ -1,0 +1,16 @@
+{
+  "canonical_runtime": {
+    "historical_source": "moteur/canonical_runtime.py",
+    "historical_sha256": "e05ed53b2c7d58d5bfdb2ada12ce5ef93a18ca600ff59e5737715d0c921716f6",
+    "integrated_sha256": "2bfa93921b50f49d174e4ea6506539ebc307cdd8a561d726eb0874c46422adb5",
+    "integration": "adaptation of orchestration contract using native02 bus, not byte-identical port",
+    "historical_source_preserved": true
+  },
+  "self_exploitation": {
+    "historical_source": "moteur/self_exploitation.py",
+    "historical_sha256": "d10b875b77d02fb6891ec33ad07e7268c1096cc0911569321a325d7e825c18e8",
+    "integrated_sha256": "8e744ccde18cbddfa4c66ea924a14471110a7cd8036747f76f2a1444b657bdf3",
+    "integration": "adaptation of orchestration contract using native02 bus, not byte-identical port",
+    "historical_source_preserved": true
+  }
+}

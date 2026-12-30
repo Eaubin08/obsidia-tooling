@@ -1,0 +1,21 @@
+{
+  "version": "1.1.0",
+  "identity": "SHA-256 identifies exact bytes; absent digest uses explicit declared identity and remains unverified",
+  "duplicate_rule": "same SHA-256 is exact binary match, irrespective of name or machine",
+  "same_name_different_hash": "different content; preserve both",
+  "versions": {
+    "field": "version",
+    "ordering": "never selects canonical automatically",
+    "historical": "preserve all records",
+    "history_entry": [
+      "version",
+      "sha256",
+      "size_bytes",
+      "recorded_at"
+    ]
+  },
+  "derived": "requires explicit relation; similarity is not proof",
+  "archive_containment": "declared or verified member listing; not byte identity of archive and member",
+  "equivalence": "functional equivalence is outside binary identity",
+  "duplicate_groups": "sha256, object_ids, locations; basis is current_bytes or recorded_digest"
+}

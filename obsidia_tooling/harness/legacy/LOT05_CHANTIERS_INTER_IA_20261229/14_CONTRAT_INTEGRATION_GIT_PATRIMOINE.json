@@ -1,0 +1,33 @@
+{
+  "title": "Intégration LOT 02, 03, 04",
+  "version": "1.0.0",
+  "loading": "import en place, sans bytecode",
+  "lot02": {
+    "erreurs": "validation de tous les contrats, reprise/1 et receipt/1"
+  },
+  "lot03": {
+    "acquire_lock, release_lock": "mutex",
+    "scope_collisions": "recouvrements exacts",
+    "pre_run, post_run, checkpoint, inventory, run_git": "Git d'un run"
+  },
+  "lot04": {
+    "main (register, pre-run, post-run, receipt, ...)": "registre patrimonial sous protection",
+    "sync_state": "état distant"
+  },
+  "run_fields": {
+    "git.pre, git.post": "références empreintées des preuves LOT 03 et LOT 04",
+    "objects": "identifiants patrimoniaux",
+    "receipts": "reçus LOT02 receipt/1"
+  },
+  "receipt_completed_when": [
+    "contrat LOT 02 valide",
+    "au moins un test, tous PASS",
+    "au moins une preuve présente",
+    "aucun reste",
+    "étapes toutes terminées si leur nombre est connu",
+    "PRE-RUN et POST-RUN intacts si le run a un dépôt",
+    "fichiers changés tous dans le périmètre d'écriture",
+    "reçu patrimonial COMPLETED si un registre patrimonial est associé",
+    "synchronisation vérifiée si attendue"
+  ]
+}

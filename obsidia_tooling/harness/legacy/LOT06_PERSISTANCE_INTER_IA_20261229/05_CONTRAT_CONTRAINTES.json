@@ -1,0 +1,48 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Contraintes et invariants",
+  "commandes": [
+    "constraint-register",
+    "constraint-check"
+  ],
+  "qualifie_par": [
+    "T16",
+    "T17",
+    "T18",
+    "T19",
+    "T20"
+  ],
+  "natures": [
+    "AUTORISATION",
+    "INTERDICTION",
+    "EXCLUSION",
+    "PROTEGE",
+    "PERIMETRE",
+    "CLOTURE",
+    "RESSOURCE",
+    "FREEZE",
+    "REPRISE"
+  ],
+  "durees": [
+    "PERMANENTE",
+    "CHANTIER",
+    "TEMPORAIRE"
+  ],
+  "verdicts": [
+    "ALLOWED",
+    "UNRESTRICTED",
+    "NOT_AUTHORIZED",
+    "FORBIDDEN"
+  ],
+  "regles": [
+    "INTERDICTION, EXCLUSION, PROTEGE, FREEZE l'emportent sur toute autorisation.",
+    "Chantier « * » : restrictions permanentes seulement.",
+    "TEMPORAIRE : échéance ou run ; jamais prolongée.",
+    "Actions de config.authorization_required (git.push, git.tag, delete, external) : refusées sans autorisation en cours. Les autres actions restent libres : pas de validation répétitive.",
+    "Élargissement de périmètre LOT 05 après un checkpoint : CONFLICT."
+  ],
+  "limites": [
+    "PERIMETRE, CLOTURE, RESSOURCE et REPRISE sont conservées et transmises mais non appliquées par le moteur.",
+    "La contrainte n'agit que sur les opérations déclarées : elle n'intercepte aucune commande."
+  ]
+}

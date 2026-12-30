@@ -1,0 +1,71 @@
+{
+  "schema": "lot06/contrat/1",
+  "titre": "Journal des opérations",
+  "commandes": [
+    "operation-start",
+    "operation-finish",
+    "operation-status",
+    "operation-reconcile",
+    "journal-show"
+  ],
+  "qualifie_par": [
+    "T21",
+    "T22",
+    "T23",
+    "T24",
+    "T25"
+  ],
+  "champs": [
+    "id",
+    "kind",
+    "chantier",
+    "campaign",
+    "run",
+    "provenance",
+    "version",
+    "created_at",
+    "updated_at",
+    "state",
+    "refs",
+    "sha256",
+    "intention",
+    "action",
+    "resources",
+    "session",
+    "machine",
+    "perimeter",
+    "started_at",
+    "ended_at",
+    "before",
+    "after",
+    "result",
+    "proof",
+    "external",
+    "replay",
+    "expects",
+    "outcome",
+    "attempts",
+    "critical",
+    "constraint_verdict"
+  ],
+  "etats": [
+    "PLANNED",
+    "STARTED",
+    "COMPLETED",
+    "FAILED",
+    "INTERRUPTED",
+    "UNKNOWN",
+    "RECONCILED"
+  ],
+  "regles": [
+    "Seule la session responsable (LOT 05) d'un run RUNNING démarre une opération.",
+    "COMPLETED exige une preuve et ne peut contredire les vérifications déclarées.",
+    "Résultat limité à config.result_max_chars ; secrets probables refusés.",
+    "Aucune sortie de terminal, conversation ou raisonnement n'est enregistré.",
+    "Opération critique : un checkpoint à jour est exigé avant."
+  ],
+  "limites": [
+    "Une opération non déclarée n'existe pas pour le journal.",
+    "La détection de secrets est un filtre de motifs, pas une garantie."
+  ]
+}
