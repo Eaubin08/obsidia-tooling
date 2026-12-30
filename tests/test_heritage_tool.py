@@ -41,3 +41,17 @@ def test_no_overwrite_guard_and_provenance(tmp_path: Path, monkeypatch) -> None:
     assert res["copied_py"] == 1
     assert (tmp_path / "dst" / "a.py").read_text(encoding="utf-8") == "x = 1\n"
     assert idx["provenance_by_norm_sha_count"] == 2
+
+
+def test_role_classification_and_non_silent_filter(tmp_path: Path) -> None:
+    (tmp_path / "rt").mkdir()
+    (tmp_path / "src" / "site-packages" / "pkg").mkdir(parents=True)
+    (tmp_path / "src" / "site-packages" / "pkg" / "third.py").write_text("z = 1\n", encoding="utf-8")
+    (tmp_path / "src" / "own.py").write_text("k = 2\n", encoding="utf-8")
+    idx: dict = {"schema": "F10_RF_HERITAGE_INDEX_V4", "sources": {}, "completed_batches": {}}
+    snap = heritage.build_runtime_snapshot(root=tmp_path, runtime_roots=("rt",))
+    res = heritage.copy_faithful_batch("src", "dst", root=tmp_path, runtime_roots=("rt",), exclude_roles=("THIRD_PARTY_ENV",), snapshot=snap, index=idx)
+    assert res["copied_py"] == 1
+    assert res["skipped_filtered"] == 1
+    assert idx["sources"]["src"]["counts"]["role_counts"]["THIRD_PARTY_ENV"] == 1
+    assert idx["provenance_by_norm_sha_count"] == 2

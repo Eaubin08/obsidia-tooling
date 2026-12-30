@@ -38,6 +38,24 @@ def _norm_sha256(raw: bytes) -> str:
     return hashlib.sha256(_normalized_text(raw).encode("utf-8")).hexdigest()
 
 
+def classify_heritage_role(path_str: str, is_data: bool = False) -> str:
+    """Classify a file into project source, third-party env, cache, installer, harness/test, or data."""
+    if is_data:
+        return "HISTORICAL_DATA"
+    norm = path_str.replace("\\", "/").lower()
+    parts = set(norm.split("/"))
+    name = norm.rsplit("/", 1)[-1]
+    if parts & {"site-packages", "dist-packages", "node_modules", ".venv", "venv"} or "/lib/site-packages/" in norm:
+        return "THIRD_PARTY_ENV"
+    if parts & {"__pycache__", ".pytest_cache"} or name.endswith((".pyc", ".pyo")):
+        return "CACHE_OR_GENERATED"
+    if name.startswith(("install_", "rollback_", "tpl_install", "tpl_rollback")):
+        return "INSTALLER"
+    if name.startswith("test_") or "tests" in parts or "harness" in name or name.endswith("_runner.py"):
+        return "HARNESS_OR_TEST"
+    return "PROJECT_SOURCE"
+
+
 def ast_structural_summary(text: str) -> dict[str, Any]:
     """Extract top-level defs, all imports (incl. conditional), and call targets."""
     try:
@@ -156,15 +174,16 @@ def scan_heritage_source(
                 "SAME_NAME_DIVERGENT" if p.name in by_name else
                 "MISSING_FROM_RUNTIME"
             )
+            role = classify_heritage_role(rel, is_data=False)
             py_entries.append({
                 "path": rel, "name": p.name, "sha256": sha, "norm_sha256": nsha,
-                "mtime_ns": st.st_mtime_ns, "size": st.st_size, "status": status,
+                "mtime_ns": st.st_mtime_ns, "size": st.st_size, "status": status, "role": role,
                 "runtime_matches": (by_sha.get(sha) or by_norm_sha.get(nsha) or by_name.get(p.name, [])[:3]),
                 "dependencies": classify_dependencies(ast_info.get("imports", []), rt_mods),
                 **ast_info,
             })
         elif p.suffix.lower() in data_exts:
-            data_entries.append({"path": rel, "name": p.name, "sha256": _sha256_bytes(p.read_bytes()), "bytes": st.st_size})
+            data_entries.append({"path": rel, "name": p.name, "sha256": _sha256_bytes(p.read_bytes()), "bytes": st.st_size, "role": "HISTORICAL_DATA"})
 
     def_index: dict[str, str] = {}
     for e in py_entries:
@@ -176,6 +195,13 @@ def scan_heritage_source(
         if c in def_index and def_index[c] != e["path"]
     ][:100]
 
+    role_counts: dict[str, int] = {}
+    for e in py_entries:
+        r = e.get("role", "PROJECT_SOURCE")
+        role_counts[r] = role_counts.get(r, 0) + 1
+    if data_entries:
+        role_counts["HISTORICAL_DATA"] = len(data_entries)
+
     counts = {
         "total_py": len(py_entries),
         "exact_sha": sum(1 for e in py_entries if e["status"] == "EXACT_SHA_IN_RUNTIME"),
@@ -183,6 +209,7 @@ def scan_heritage_source(
         "same_name_divergent": sum(1 for e in py_entries if e["status"] == "SAME_NAME_DIVERGENT"),
         "missing_from_runtime": sum(1 for e in py_entries if e["status"] == "MISSING_FROM_RUNTIME"),
         "associated_data_files": len(data_entries),
+        "role_counts": role_counts,
         "candidate_producer_consumer_links": len(candidate_links),
         "reused_ast_cache": reused_cache,
         "scan_elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2),
@@ -236,6 +263,7 @@ def copy_faithful_batch(
     data_exts: set[str] = BRODY_DATA_EXTS,
     include_data: bool = True,
     only_missing_or_divergent: bool = True,
+    exclude_roles: tuple[str, ...] | set[str] = (),
     snapshot: dict[str, Any] | None = None,
     index: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -245,8 +273,12 @@ def copy_faithful_batch(
     prev_entry = (index or {}).get("sources", {}).get(source_rel)
     report = scan_heritage_source(source_rel, root=root, runtime_roots=runtime_roots, data_exts=data_exts, snapshot=snap, prev_source_entry=prev_entry)
     src_root, dst_root = root / source_rel, root / dest_rel
-    copied_py, copied_data, skipped_match, refused_overwrite = 0, 0, 0, 0
+    excluded_set = set(exclude_roles)
+    copied_py, copied_data, skipped_match, skipped_filtered, refused_overwrite = 0, 0, 0, 0, 0
     for entry in report["py_entries"]:
+        if entry.get("role") in excluded_set:
+            skipped_filtered += 1
+            continue
         if only_missing_or_divergent and entry["status"] in ("EXACT_SHA_IN_RUNTIME", "NORM_MATCH_IN_RUNTIME"):
             skipped_match += 1
             continue
@@ -282,7 +314,8 @@ def copy_faithful_batch(
         index["provenance_by_norm_sha"] = compute_provenance_map(index)
     return {
         "copied_py": copied_py, "copied_data": copied_data, "skipped_match": skipped_match,
-        "refused_overwrite": refused_overwrite, "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "dest": dest_rel,
+        "skipped_filtered": skipped_filtered, "refused_overwrite": refused_overwrite,
+        "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "dest": dest_rel,
     }
 
 

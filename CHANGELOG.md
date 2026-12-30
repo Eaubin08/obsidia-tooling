@@ -2,6 +2,10 @@
 
 Toutes les versions ci-dessous proviennent fidèlement de `scripts/f10_rf_heritage_tool.py` sur la branche `obsidia/x138-native-convergence-20261215`.
 
+## [v0.4.2] — Classification des rôles & filtrage configurable non-destructif
+- Ajout de `classify_heritage_role` (`PROJECT_SOURCE`, `THIRD_PARTY_ENV`, `CACHE_OR_GENERATED`, `INSTALLER`, `HARNESS_OR_TEST`, `HISTORICAL_DATA`) et `role_counts` dans `scan_heritage_source`.
+- Ajout de `exclude_roles` dans `copy_faithful_batch` (`skipped_filtered`) tout en conservant la provenance complète dans `py_entries` et `provenance_by_norm_sha` sans suppression.
+
 ## [v0.4.1] — Hotfix packaging setuptools
 - Déclaration explicite de `[tool.setuptools.packages.find]` (`include = ["obsidia_tooling*"]`) dans `pyproject.toml` pour corriger l'erreur `Multiple top-level packages discovered in a flat-layout: ['schemas', 'obsidia_tooling']`.
 - `schemas/heritage_index_v4.schema.json` conservé comme ressource documentaire externe au package Python.
