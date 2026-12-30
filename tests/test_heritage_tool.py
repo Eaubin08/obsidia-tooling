@@ -67,3 +67,6 @@ def test_role_classification_and_non_silent_filter(tmp_path: Path) -> None:
     (tmp_path / "rt" / "hg" / "eng.py").write_text("def legacy_fn(x):\n    return x + 1\n", encoding="utf-8")
     struct = heritage.analyze_structural_reunification(root=tmp_path, runtime_roots=("rt",), heritage_markers=("hg",))
     assert "legacy_fn" in struct["absent_from_runtime_samples"]
+    rq = heritage.build_reunification_queue(root=tmp_path, runtime_roots=("rt",), heritage_roots=("rt/hg",), heritage_markers=("hg",))
+    assert rq["total_items"] == 1
+    assert rq["items"][0]["state"] == "SOURCE_PRESENT"

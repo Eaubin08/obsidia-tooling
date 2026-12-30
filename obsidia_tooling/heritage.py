@@ -496,6 +496,91 @@ def analyze_structural_reunification(
     }
 
 
+def build_reunification_queue(
+    *,
+    root: Path | None = None,
+    runtime_roots: tuple[str, ...] = BRODY_RUNTIME_ROOTS,
+    heritage_roots: tuple[str, ...] = (),
+    heritage_markers: tuple[str, ...] = (),
+    exclude_paths_containing: tuple[str, ...] = ("__pycache__", "/backups/", "/site-packages/"),
+    min_absent_symbols: int = 1,
+    already_queued_sources: set[str] | tuple[str, ...] = (),
+    classifier: Any = None,
+) -> dict[str, Any]:
+    """Build a persistent deduplicated reunification queue with caller & body-divergence tracking."""
+    t0 = time.perf_counter()
+    root = root or ROOT
+    markers = set(heritage_markers)
+    already_set = set(already_queued_sources)
+    rt_defs: dict[str, set[str]] = {}
+    active_texts: dict[str, str] = {}
+    for top in runtime_roots:
+        tp = root / top
+        if not tp.exists():
+            continue
+        for fp in tp.rglob("*.py"):
+            if "__pycache__" in fp.parts:
+                continue
+            rel = str(fp.relative_to(root)).replace("\\", "/")
+            if set(rel.split("/")) & markers:
+                continue
+            try:
+                txt = fp.read_text(encoding="utf-8-sig", errors="replace")
+                active_texts[rel] = txt
+                tree = ast.parse(txt)
+            except (OSError, SyntaxError):
+                continue
+            for n in tree.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not n.name.startswith("_") and len(n.name) > 4:
+                    rt_defs.setdefault(n.name, set()).add(hashlib.sha256(ast.dump(n).encode("utf-8")).hexdigest()[:16])
+
+    items: list[dict[str, Any]] = []
+    seen_sigs: set[tuple[str, ...]] = set()
+    by_state: dict[str, int] = {}
+    for hr in heritage_roots or runtime_roots:
+        hp = root / hr
+        if not hp.exists():
+            continue
+        for fp in sorted(hp.rglob("*.py")):
+            rel = str(fp.relative_to(root)).replace("\\", "/")
+            if rel in already_set or any(b in rel for b in exclude_paths_containing):
+                continue
+            if fp.name.startswith(("test_", "run_", "verify_", "audit_", "check_")):
+                continue
+            try:
+                tree = ast.parse(fp.read_text(encoding="utf-8-sig", errors="replace"))
+            except (OSError, SyntaxError):
+                continue
+            absent, divergent = [], []
+            for n in tree.body:
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and not n.name.startswith("_") and not n.name.startswith("test_") and len(n.name) > 5:
+                    if n.name not in rt_defs:
+                        absent.append(n.name)
+                    else:
+                        bh = hashlib.sha256(ast.dump(n).encode("utf-8")).hexdigest()[:16]
+                        if bh not in rt_defs[n.name]:
+                            divergent.append(n.name)
+            if len(absent) < min_absent_symbols and not divergent:
+                continue
+            sig_key = tuple(absent[:4]) if absent else (fp.stem, *divergent[:3])
+            if sig_key in seen_sigs:
+                continue
+            seen_sigs.add(sig_key)
+            callers = [k for k, v in active_texts.items() if fp.stem in v]
+            if classifier is not None:
+                ens, owner, base_state = classifier(rel, callers)
+            else:
+                ens, owner = hr, hr
+                base_state = "RUNTIME_CONNECTED" if any(not c.endswith("__init__.py") for c in callers) else ("EXPORTED" if callers else "SOURCE_PRESENT")
+            by_state[base_state] = by_state.get(base_state, 0) + 1
+            items.append({
+                "source": rel, "stem": fp.stem, "ensemble": ens, "native_owner": owner,
+                "absent_symbols": absent[:15], "divergent_symbols": divergent[:15],
+                "active_callers": callers[:5], "state": base_state,
+            })
+    return {"total_items": len(items), "by_state": by_state, "elapsed_ms": round((time.perf_counter() - t0) * 1000.0, 2), "items": items}
+
+
 def _load_index(index_path: Path = INDEX_PATH) -> dict[str, Any]:
     if index_path.exists():
         idx = json.loads(index_path.read_text(encoding="utf-8"))

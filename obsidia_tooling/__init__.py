@@ -3,6 +3,7 @@ from obsidia_tooling.heritage import (
     AST_CACHE_VERSION,
     analyze_structural_reunification,
     ast_structural_summary,
+    build_reunification_queue,
     build_runtime_snapshot,
     classify_dependencies,
     classify_heritage_role,
@@ -14,13 +15,14 @@ from obsidia_tooling.heritage import (
     scan_heritage_source,
 )
 
-__version__ = "0.4.5"
+__version__ = "0.4.6"
 
 __all__ = [
     "AST_CACHE_VERSION",
     "__version__",
     "analyze_structural_reunification",
     "ast_structural_summary",
+    "build_reunification_queue",
     "build_runtime_snapshot",
     "classify_dependencies",
     "classify_heritage_role",
