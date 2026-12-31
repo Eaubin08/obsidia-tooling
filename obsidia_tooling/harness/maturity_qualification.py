@@ -5,7 +5,9 @@ import hashlib
 import json
 import os
 import pathlib
+import shutil
 import subprocess
+import tempfile
 import time
 from typing import Any
 
@@ -205,6 +207,8 @@ def enqueue_qualification(
     missing_dependencies: list[str] | None = None,
     existing_proof: dict[str, Any] | None = None,
     deferred: bool = False,
+    isolated_copy: bool = False,
+    preconditions: list[str] | None = None,
 ) -> dict[str, Any]:
     data = json.loads(queue_path.read_text(encoding="utf-8")) if queue_path.exists() else {"schema": "obsidia/qual-queue/1", "items": {}, "missing_proof_obligations": []}
     item = {
@@ -221,6 +225,8 @@ def enqueue_qualification(
         "missing_dependencies": missing_dependencies or [],
         "existing_proof": existing_proof,
         "deferred": deferred,
+        "isolated_copy": isolated_copy,
+        "preconditions": preconditions or [],
         "auto_repair_allowed": False,
     }
     item["state"] = classify_qualification_item(
@@ -242,8 +248,10 @@ def run_qualification_queue(
     max_seconds: float | None = None,
     public_preuves_root: pathlib.Path | None = None,
     target_branch: str = "integration/capitalisation-scientifique",
+    chantier_id: str | None = None,
+    min_free_disk_mb: int = 256,
 ) -> dict[str, Any]:
-    """Exécute la file autonome sans LLM (sans timeout court arbitraire, continue si un item est bloqué)."""
+    """Exécute la file autonome sans LLM (reprise incrémentale, isolation et capitalisation par chantier)."""
     t0 = time.monotonic()
     data = json.loads(queue_path.read_text(encoding="utf-8"))
     items = sorted(data["items"].values(), key=lambda x: (-int(x.get("priority", 50)), x["qual_id"]))
@@ -252,27 +260,61 @@ def run_qualification_queue(
     reused = 0
     blocked_or_missing: list[dict[str, str]] = []
     failed = 0
+    stopped_reason: str | None = None
+    scope_stats: dict[str, dict[str, Any]] = {}
+
+    def _scope_entry(sc: str) -> dict[str, Any]:
+        if sc not in scope_stats:
+            scope_stats[sc] = {"executed": 0, "reused": 0, "failed": 0, "blocked": []}
+        return scope_stats[sc]
 
     for item in items:
+        sc = str(item.get("scope") or chantier_id or "Harness_Inter_IA")
+        se = _scope_entry(sc)
         if max_seconds is not None and (time.monotonic() - t0) >= max_seconds:
+            stopped_reason = "max_seconds_reached"
+            break
+        free_mb = shutil.disk_usage(queue_path.parent).free / (1024 * 1024)
+        if free_mb < min_free_disk_mb:
+            stopped_reason = f"min_free_disk_mb_reached:{round(free_mb, 1)}"
             break
         st = item["state"]
         if st == "PREUVE_EXISTANTE_VALIDE":
             reused += 1
+            se["reused"] += 1
             continue
         if st in ("EXECUTION_INTERDITE_OU_SOUMISE_AUTORITE", "DEPENDANCE_MANQUANTE", "TEST_ABSENT", "QUALIFICATION_DIFFERE"):
-            blocked_or_missing.append({"qual_id": item["qual_id"], "scope": item["scope"], "state": st})
+            blk = {"qual_id": item["qual_id"], "scope": sc, "state": st}
+            blocked_or_missing.append(blk)
+            se["blocked"].append(blk)
             continue
         if st in ("TEST_DISPONIBLE_NON_EXECUTE", "PREUVE_OBSOLETE", "PREUVE_A_CORROBORER"):
             cmd = item.get("command")
             if not cmd:
-                blocked_or_missing.append({"qual_id": item["qual_id"], "scope": item["scope"], "state": "TEST_ABSENT"})
+                blk = {"qual_id": item["qual_id"], "scope": sc, "state": "TEST_ABSENT"}
+                blocked_or_missing.append(blk)
+                se["blocked"].append(blk)
                 continue
-            proc = subprocess.run(cmd, cwd=item.get("cwd"), capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            run_env = os.environ.copy()
+            run_env["PYTHONDONTWRITEBYTECODE"] = "1"
+            raw_cwd = item.get("cwd")
+            if item.get("isolated_copy") and raw_cwd and pathlib.Path(raw_cwd).is_dir():
+                with tempfile.TemporaryDirectory(prefix="obsidia_iso_") as iso_dir:
+                    prev_pp = run_env.get("PYTHONPATH", "")
+                    run_env["PYTHONPATH"] = f"{raw_cwd}{os.pathsep}{prev_pp}" if prev_pp else str(raw_cwd)
+                    abs_cmd = [
+                        str(pathlib.Path(raw_cwd) / arg) if (idx == len(cmd) - 1 and not pathlib.Path(arg).is_absolute() and (pathlib.Path(raw_cwd) / arg).exists()) else arg
+                        for idx, arg in enumerate(cmd)
+                    ]
+                    proc = subprocess.run(abs_cmd, cwd=iso_dir, env=run_env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            else:
+                proc = subprocess.run(cmd, cwd=raw_cwd, env=run_env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
             executed += 1
+            se["executed"] += 1
             passed = proc.returncode == 0
             if not passed:
                 failed += 1
+                se["failed"] += 1
             item["existing_proof"] = {
                 "passed": passed,
                 "returncode": proc.returncode,
@@ -280,50 +322,83 @@ def run_qualification_queue(
                 "deps_hash": item["deps_hash"],
                 "params_hash": item["params_hash"],
                 "corroborated": True,
+                "isolated_copy": bool(item.get("isolated_copy")),
                 "executed_at": _utc_now(),
                 "raw_stdout_sha256": hashlib.sha256(proc.stdout.encode("utf-8", errors="replace")).hexdigest(),
+                "stdout_tail": proc.stdout[-400:],
+                "stderr_tail": proc.stderr[-400:],
             }
             item["state"] = "PREUVE_EXISTANTE_VALIDE" if passed else "TEST_ECHOUE"
+            data["missing_proof_obligations"] = blocked_or_missing
+            queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
     data["missing_proof_obligations"] = blocked_or_missing
     queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Capitalisation automatique par périmètre
-    cap_entry = record_capitalisation_checkpoint(
-        registry_path,
-        chantier_id="P1",
-        branch=target_branch,
-        commit="local-qual-queue",
-        phase="P05",
-        objective="Qualification autonome file persistante (0 LLM)",
-        capabilities_added_or_connected=["maturity_qualification", "qualification_queue"],
-        engines_and_organs=["maturity_qualification.py", "capitalisation.py"],
-        demonstrated_results=[
-            {"name": "queue_run", "evidence_level": "QUALIFICATION", "detail": f"executed={executed}, reused={reused}, failed={failed}, blocked={len(blocked_or_missing)}"}
-        ],
-        unmet_objectives=[b["qual_id"] for b in blocked_or_missing],
-        failures_and_limits=[f"failed={failed}", f"blocked_or_missing={len(blocked_or_missing)}"],
-        remaining_obligations=[f"OBL-{b['qual_id']}:{b['state']}" for b in blocked_or_missing],
-        architectural_changes=[],
-        metrics={"executed": executed, "reused": reused, "failed": failed, "blocked": len(blocked_or_missing), "llm_calls": 0},
-        attested_relations=[{"producer": "maturity_qualification", "consumer": "capitalisation"}],
-        proof_refs=[{"path": str(queue_path.name), "sha256": _canonical_hash(data), "evidence_level": "QUALIFICATION"}],
-    )
+    # Capitalisation automatique dans le registre propre à chaque chantier
+    target_scopes = [chantier_id] if chantier_id else (list(scope_stats.keys()) or ["Harness_Inter_IA"])
+    cap_by_scope: dict[str, str] = {}
+    pubs_by_scope: dict[str, Any] = {}
+    first_cap_sha = ""
+    first_pub = None
 
-    pub_res = None
-    if public_preuves_root is not None:
-        pub_res = prepare_preuves_publication(entry=cap_entry, public_preuves_root=public_preuves_root, target_branch=target_branch)
+    for target_cid in target_scopes:
+        se = scope_stats.get(target_cid, {"executed": executed, "reused": reused, "failed": failed, "blocked": blocked_or_missing})
+        blk_list = se["blocked"]
+        cap_entry = record_capitalisation_checkpoint(
+            registry_path,
+            chantier_id=target_cid,
+            branch=target_branch,
+            commit="local-qual-queue",
+            phase="P05",
+            objective=f"Qualification autonome {target_cid} (file persistante, 0 LLM)",
+            capabilities_added_or_connected=["maturity_qualification", "qualification_queue"],
+            engines_and_organs=["maturity_qualification.py", "capitalisation.py"],
+            demonstrated_results=[
+                {
+                    "name": "queue_run",
+                    "evidence_level": "QUALIFICATION",
+                    "detail": f"scope={target_cid}, executed={se['executed']}, reused={se['reused']}, failed={se['failed']}, blocked={len(blk_list)}",
+                }
+            ],
+            unmet_objectives=[b["qual_id"] for b in blk_list],
+            failures_and_limits=[f"failed={se['failed']}", f"blocked_or_missing={len(blk_list)}"],
+            remaining_obligations=[f"OBL-{b['qual_id']}:{b['state']}" for b in blk_list],
+            architectural_changes=[],
+            metrics={
+                "executed": se["executed"],
+                "reused": se["reused"],
+                "failed": se["failed"],
+                "blocked": len(blk_list),
+                "llm_calls": 0,
+            },
+            attested_relations=[{"producer": "maturity_qualification", "consumer": f"capitalisation:{target_cid}"}],
+            proof_refs=[{"path": str(queue_path.name), "sha256": _canonical_hash(data), "evidence_level": "QUALIFICATION"}],
+        )
+        cap_by_scope[target_cid] = cap_entry["entry_sha256"]
+        if not first_cap_sha:
+            first_cap_sha = cap_entry["entry_sha256"]
+        if public_preuves_root is not None:
+            pub = prepare_preuves_publication(entry=cap_entry, public_preuves_root=public_preuves_root, target_branch=target_branch)
+            pubs_by_scope[target_cid] = pub
+            if first_pub is None:
+                first_pub = pub
 
     return {
         "schema": "obsidia/qual-queue-run/1",
         "executed": executed,
         "reused": reused,
         "failed": failed,
+        "stopped_reason": stopped_reason,
         "blocked_or_missing": blocked_or_missing,
+        "chantiers_updated": target_scopes,
+        "scope_metrics": scope_stats,
         "auto_repair_allowed": False,
         "llm_calls": 0,
-        "capitalisation_sha256": cap_entry["entry_sha256"],
-        "publication": pub_res,
+        "capitalisation_sha256": first_cap_sha,
+        "capitalisation_by_scope": cap_by_scope,
+        "publication": first_pub,
+        "publications_by_scope": pubs_by_scope,
     }
 
 
