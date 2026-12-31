@@ -61,7 +61,27 @@ def build_capitalisation_contract() -> dict[str, Any]:
             "unavailable_data_remains_unknown": True,
             "no_secret_in_public_preuves": True,
             "no_auto_merge_main_or_force_push": True,
+            "no_arbitrary_patrimonial_cap": True,
+            "incremental_exhaustion_required": True,
+            "no_sampling_presented_as_exhaustive": True,
+            "distinguish_exhaustive_inventory_from_guarded_execution": True,
         },
+        "semantic_object_fields": [
+            "what_it_is",
+            "what_it_does",
+            "how_it_does_it",
+            "why_it_exists_in_architecture",
+            "mechanisms_algorithms_dimensions",
+            "inputs_outputs_dependencies",
+            "producers_consumers",
+            "attested_functional_relations",
+            "demonstrated_and_undemonstrated_capabilities",
+            "scientific_and_operational_metrics",
+            "proofs_counterexamples_limits",
+            "multidimensional_maturity",
+            "versions_and_evolution",
+            "conservation_connection_qualification_obligations",
+        ],
     }
 
 
