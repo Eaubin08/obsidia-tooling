@@ -233,7 +233,7 @@ def enqueue_qualification(
     target_artifact: str | None = None,
     isolated_mirror_subdirs: list[str] | None = None,
 ) -> dict[str, Any]:
-    data = json.loads(queue_path.read_text(encoding="utf-8")) if queue_path.exists() else {"schema": "obsidia/qual-queue/1", "items": {}, "missing_proof_obligations": []}
+    data = json.loads(queue_path.read_text(encoding="utf-8-sig")) if queue_path.exists() else {"schema": "obsidia/qual-queue/1", "items": {}, "missing_proof_obligations": []}
     prev_item = data.get("items", {}).get(qual_id)
     if existing_proof is None and preserve_existing and isinstance(prev_item, dict):
         prev_proof = prev_item.get("existing_proof")
@@ -290,7 +290,7 @@ def _verify_artifact_deterministic(target_artifact: str, mode: str) -> tuple[boo
             h.update(chunk)
     sha16 = h.hexdigest()[:16]
     if mode in ("recalculation", "confrontation") and p.suffix.lower() == ".json":
-        data = json.loads(p.read_text(encoding="utf-8"))
+        data = json.loads(p.read_text(encoding="utf-8-sig"))
         return bool(data), f"json_keys_or_len={len(data)} sha16={sha16}"
     if mode in ("recalculation", "confrontation") and p.suffix.lower() in (".csv", ".jsonl"):
         lines = sum(1 for _ in p.open("rb"))
@@ -322,7 +322,7 @@ def run_qualification_queue(
 ) -> dict[str, Any]:
     """Exécute la file autonome sans LLM (reprise incrémentale, isolation et capitalisation par chantier)."""
     t0 = time.monotonic()
-    data = json.loads(queue_path.read_text(encoding="utf-8"))
+    data = json.loads(queue_path.read_text(encoding="utf-8-sig"))
     items = sorted(data["items"].values(), key=lambda x: (-int(x.get("priority", 50)), x["qual_id"]))
 
     if shared_proofs_index_path is None and any(it.get("qual_uid") for it in items):
@@ -330,7 +330,7 @@ def run_qualification_queue(
     shared_index: dict[str, Any] = {}
     if shared_proofs_index_path is not None and shared_proofs_index_path.exists():
         try:
-            shared_index = json.loads(shared_proofs_index_path.read_text(encoding="utf-8"))
+            shared_index = json.loads(shared_proofs_index_path.read_text(encoding="utf-8-sig"))
         except Exception:
             shared_index = {}
 
