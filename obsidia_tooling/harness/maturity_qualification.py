@@ -29,6 +29,8 @@ INITIAL_SCOPES = (
     "Obsidia_Tooling",
 )
 
+EXTENDED_SCOPES = (*INITIAL_SCOPES, "World_Physique")
+
 MATURITY_DIMENSIONS = (
     "patrimoniale",
     "architecturale",
@@ -87,6 +89,7 @@ def build_maturity_contract() -> dict[str, Any]:
     return {
         "schema": "obsidia/maturity-contract/1",
         "initial_scopes": list(INITIAL_SCOPES),
+        "extended_scopes": list(EXTENDED_SCOPES),
         "dimensions": list(MATURITY_DIMENSIONS),
         "maturity_levels": list(MATURITY_LEVELS),
         "compatibility_v1": MATURITY_TO_EVIDENCE_V1,
@@ -209,16 +212,30 @@ def enqueue_qualification(
     deferred: bool = False,
     isolated_copy: bool = False,
     preconditions: list[str] | None = None,
+    qual_uid: str | None = None,
+    origin_machine: str | None = None,
+    qualification_machine: str | None = None,
+    exec_context_hash: str | None = None,
+    preserve_existing: bool = True,
 ) -> dict[str, Any]:
     data = json.loads(queue_path.read_text(encoding="utf-8")) if queue_path.exists() else {"schema": "obsidia/qual-queue/1", "items": {}, "missing_proof_obligations": []}
+    prev_item = data.get("items", {}).get(qual_id)
+    if existing_proof is None and preserve_existing and isinstance(prev_item, dict):
+        prev_proof = prev_item.get("existing_proof")
+        if isinstance(prev_proof, dict):
+            existing_proof = prev_proof
     item = {
         "qual_id": qual_id,
+        "qual_uid": qual_uid,
         "scope": scope,
         "command": command,
         "cwd": cwd,
         "source_sha256": source_sha256,
         "deps_hash": deps_hash,
         "params_hash": params_hash,
+        "exec_context_hash": exec_context_hash,
+        "origin_machine": origin_machine,
+        "qualification_machine": qualification_machine,
         "priority": priority,
         "authority_required": authority_required,
         "authority_granted": authority_granted,
@@ -250,11 +267,21 @@ def run_qualification_queue(
     target_branch: str = "integration/capitalisation-scientifique",
     chantier_id: str | None = None,
     min_free_disk_mb: int = 256,
+    shared_proofs_index_path: pathlib.Path | None = None,
 ) -> dict[str, Any]:
     """Exécute la file autonome sans LLM (reprise incrémentale, isolation et capitalisation par chantier)."""
     t0 = time.monotonic()
     data = json.loads(queue_path.read_text(encoding="utf-8"))
     items = sorted(data["items"].values(), key=lambda x: (-int(x.get("priority", 50)), x["qual_id"]))
+
+    if shared_proofs_index_path is None and any(it.get("qual_uid") for it in items):
+        shared_proofs_index_path = queue_path.parent / "shared_proofs_index.json"
+    shared_index: dict[str, Any] = {}
+    if shared_proofs_index_path is not None and shared_proofs_index_path.exists():
+        try:
+            shared_index = json.loads(shared_proofs_index_path.read_text(encoding="utf-8"))
+        except Exception:
+            shared_index = {}
 
     executed = 0
     reused = 0
@@ -289,6 +316,21 @@ def run_qualification_queue(
             se["blocked"].append(blk)
             continue
         if st in ("TEST_DISPONIBLE_NON_EXECUTE", "PREUVE_OBSOLETE", "PREUVE_A_CORROBORER"):
+            uid = item.get("qual_uid")
+            if uid and uid in shared_index:
+                sp = shared_index[uid]
+                if (
+                    sp.get("passed") is True
+                    and sp.get("source_sha256") == item.get("source_sha256")
+                    and sp.get("deps_hash") == item.get("deps_hash")
+                    and sp.get("params_hash") == item.get("params_hash")
+                ):
+                    item["existing_proof"] = {**sp, "shared_proof_ref": uid}
+                    item["state"] = "PREUVE_EXISTANTE_VALIDE"
+                    reused += 1
+                    se["reused"] += 1
+                    queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+                    continue
             cmd = item.get("command")
             if not cmd:
                 blk = {"qual_id": item["qual_id"], "scope": sc, "state": "TEST_ABSENT"}
@@ -302,6 +344,10 @@ def run_qualification_queue(
                 with tempfile.TemporaryDirectory(prefix="obsidia_iso_") as iso_dir:
                     prev_pp = run_env.get("PYTHONPATH", "")
                     run_env["PYTHONPATH"] = f"{raw_cwd}{os.pathsep}{prev_pp}" if prev_pp else str(raw_cwd)
+                    run_env["TEMP"] = iso_dir
+                    run_env["TMP"] = iso_dir
+                    run_env["TMPDIR"] = iso_dir
+                    run_env["PYTEST_DEBUG_TEMPROOT"] = iso_dir
                     abs_cmd = [
                         str(pathlib.Path(raw_cwd) / arg) if (idx == len(cmd) - 1 and not pathlib.Path(arg).is_absolute() and (pathlib.Path(raw_cwd) / arg).exists()) else arg
                         for idx, arg in enumerate(cmd)
@@ -329,6 +375,10 @@ def run_qualification_queue(
                 "stderr_tail": proc.stderr[-400:],
             }
             item["state"] = "PREUVE_EXISTANTE_VALIDE" if passed else "TEST_ECHOUE"
+            if passed and uid and shared_proofs_index_path is not None:
+                shared_index[uid] = dict(item["existing_proof"])
+                shared_proofs_index_path.parent.mkdir(parents=True, exist_ok=True)
+                shared_proofs_index_path.write_text(json.dumps(shared_index, indent=2, ensure_ascii=False), encoding="utf-8")
             data["missing_proof_obligations"] = blocked_or_missing
             queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
