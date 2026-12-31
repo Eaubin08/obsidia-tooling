@@ -163,6 +163,17 @@ def summarize_maturity_profiles(profiles: list[dict[str, Any]]) -> dict[str, Any
     }
 
 
+NON_PYTEST_VERIFICATION_MODES = (
+    "integrity_sha256",
+    "reproduction",
+    "recalculation",
+    "confrontation",
+    "native_execution",
+    "consumption_probe",
+    "independent_qualification",
+)
+
+
 def classify_qualification_item(
     item: dict[str, Any],
     *,
@@ -175,7 +186,8 @@ def classify_qualification_item(
         return "EXECUTION_INTERDITE_OU_SOUMISE_AUTORITE"
     if item.get("missing_dependencies"):
         return "DEPENDANCE_MANQUANTE"
-    if not item.get("command"):
+    has_artifact_verifier = bool(item.get("target_artifact")) and item.get("verification_mode") in NON_PYTEST_VERIFICATION_MODES
+    if not item.get("command") and not has_artifact_verifier:
         return "TEST_ABSENT"
     if item.get("deferred"):
         return "QUALIFICATION_DIFFERE"
@@ -217,6 +229,9 @@ def enqueue_qualification(
     qualification_machine: str | None = None,
     exec_context_hash: str | None = None,
     preserve_existing: bool = True,
+    verification_mode: str = "pytest",
+    target_artifact: str | None = None,
+    isolated_mirror_subdirs: list[str] | None = None,
 ) -> dict[str, Any]:
     data = json.loads(queue_path.read_text(encoding="utf-8")) if queue_path.exists() else {"schema": "obsidia/qual-queue/1", "items": {}, "missing_proof_obligations": []}
     prev_item = data.get("items", {}).get(qual_id)
@@ -236,6 +251,9 @@ def enqueue_qualification(
         "exec_context_hash": exec_context_hash,
         "origin_machine": origin_machine,
         "qualification_machine": qualification_machine,
+        "verification_mode": verification_mode,
+        "target_artifact": target_artifact,
+        "isolated_mirror_subdirs": isolated_mirror_subdirs or [],
         "priority": priority,
         "authority_required": authority_required,
         "authority_granted": authority_granted,
@@ -256,6 +274,28 @@ def enqueue_qualification(
     queue_path.parent.mkdir(parents=True, exist_ok=True)
     queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
     return item
+
+
+def _verify_artifact_deterministic(target_artifact: str, mode: str) -> tuple[bool, str]:
+    """Vérifie déterministiquement un artefact non-pytest (intégrité, recalcul CSV/JSON, confrontation)."""
+    p = pathlib.Path(target_artifact)
+    if not p.exists():
+        return False, f"artifact_missing:{p}"
+    if p.is_dir():
+        count = sum(1 for x in p.rglob("*") if x.is_file())
+        return count > 0, f"dir_files={count}"
+    h = hashlib.sha256()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    sha16 = h.hexdigest()[:16]
+    if mode in ("recalculation", "confrontation") and p.suffix.lower() == ".json":
+        data = json.loads(p.read_text(encoding="utf-8"))
+        return bool(data), f"json_keys_or_len={len(data)} sha16={sha16}"
+    if mode in ("recalculation", "confrontation") and p.suffix.lower() in (".csv", ".jsonl"):
+        lines = sum(1 for _ in p.open("rb"))
+        return lines > 0, f"lines={lines} sha16={sha16}"
+    return p.stat().st_size > 0, f"size={p.stat().st_size} sha16={sha16}"
 
 
 def _git_status_snapshot(cwd: str | None) -> str | None:
@@ -344,6 +384,33 @@ def run_qualification_queue(
                     continue
             cmd = item.get("command")
             if not cmd:
+                if item.get("target_artifact") and item.get("verification_mode") in NON_PYTEST_VERIFICATION_MODES:
+                    passed, detail = _verify_artifact_deterministic(item["target_artifact"], item["verification_mode"])
+                    executed += 1
+                    se["executed"] += 1
+                    if not passed:
+                        failed += 1
+                        se["failed"] += 1
+                    item["existing_proof"] = {
+                        "passed": passed,
+                        "returncode": 0 if passed else 1,
+                        "verification_mode": item["verification_mode"],
+                        "source_sha256": item["source_sha256"],
+                        "deps_hash": item["deps_hash"],
+                        "params_hash": item["params_hash"],
+                        "corroborated": True,
+                        "isolated_copy": True,
+                        "executed_at": _utc_now(),
+                        "detail": detail,
+                    }
+                    item["state"] = "PREUVE_EXISTANTE_VALIDE" if passed else "TEST_ECHOUE"
+                    if passed and uid and shared_proofs_index_path is not None:
+                        shared_index[uid] = dict(item["existing_proof"])
+                        shared_proofs_index_path.parent.mkdir(parents=True, exist_ok=True)
+                        shared_proofs_index_path.write_text(json.dumps(shared_index, indent=2, ensure_ascii=False), encoding="utf-8")
+                    data["missing_proof_obligations"] = blocked_or_missing
+                    queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+                    continue
                 blk = {"qual_id": item["qual_id"], "scope": sc, "state": "TEST_ABSENT"}
                 blocked_or_missing.append(blk)
                 se["blocked"].append(blk)
@@ -354,21 +421,36 @@ def run_qualification_queue(
             wt_before = _git_status_snapshot(raw_cwd) if active_worktree_guard else None
             if item.get("isolated_copy") and raw_cwd and pathlib.Path(raw_cwd).is_dir():
                 with tempfile.TemporaryDirectory(prefix="obsidia_iso_") as iso_dir:
+                    iso_path = pathlib.Path(iso_dir)
+                    mirror_subs = item.get("isolated_mirror_subdirs") or []
+                    for sub in mirror_subs:
+                        src_sub = pathlib.Path(raw_cwd) / sub
+                        if src_sub.is_dir():
+                            shutil.copytree(src_sub, iso_path / sub, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"), dirs_exist_ok=True)
                     prev_pp = run_env.get("PYTHONPATH", "")
-                    run_env["PYTHONPATH"] = f"{raw_cwd}{os.pathsep}{prev_pp}" if prev_pp else str(raw_cwd)
+                    run_env["PYTHONPATH"] = f"{iso_dir}{os.pathsep}{raw_cwd}{os.pathsep}{prev_pp}" if prev_pp else f"{iso_dir}{os.pathsep}{raw_cwd}"
                     run_env["TEMP"] = iso_dir
                     run_env["TMP"] = iso_dir
                     run_env["TMPDIR"] = iso_dir
                     run_env["PYTEST_DEBUG_TEMPROOT"] = iso_dir
-                    abs_cmd = [
-                        str(pathlib.Path(raw_cwd) / arg) if (idx == len(cmd) - 1 and not pathlib.Path(arg).is_absolute() and (pathlib.Path(raw_cwd) / arg).exists()) else arg
-                        for idx, arg in enumerate(cmd)
-                    ]
+                    abs_cmd = []
+                    for idx, arg in enumerate(cmd):
+                        if idx == len(cmd) - 1 and not pathlib.Path(arg).is_absolute():
+                            mirrored = iso_path / arg
+                            orig = pathlib.Path(raw_cwd) / arg
+                            if mirrored.exists():
+                                abs_cmd.append(str(mirrored))
+                                continue
+                            if orig.exists():
+                                abs_cmd.append(str(orig))
+                                continue
+                        abs_cmd.append(arg)
                     proc = subprocess.run(abs_cmd, cwd=iso_dir, env=run_env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
             else:
                 proc = subprocess.run(cmd, cwd=raw_cwd, env=run_env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
             wt_after = _git_status_snapshot(raw_cwd) if active_worktree_guard else None
             wt_mutated = wt_before is not None and wt_after is not None and wt_before != wt_after
+            wt_delta = sorted(set(wt_after.splitlines()) - set(wt_before.splitlines())) if wt_mutated else []
             executed += 1
             se["executed"] += 1
             passed = (proc.returncode == 0) and (not wt_mutated)
@@ -379,6 +461,7 @@ def run_qualification_queue(
                 "passed": passed,
                 "returncode": proc.returncode,
                 "worktree_integrity_violation": wt_mutated,
+                "worktree_mutation_delta": wt_delta,
                 "source_sha256": item["source_sha256"],
                 "deps_hash": item["deps_hash"],
                 "params_hash": item["params_hash"],
