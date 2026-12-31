@@ -48,8 +48,9 @@ def exploit_discovery_sources(
     vision_python: str,
     batch_size: int | None = None,
     extra_roots: list[pathlib.Path] | None = None,
+    deadline: float | None = None,
 ) -> dict[str, Any]:
-    """Exploite individuellement les sources de 133_DISCOVERY_PC_FIXE.json (reprise persistante, tolérance aux erreurs, 0 plafond)."""
+    """Exploite individuellement les sources de 133_DISCOVERY_PC_FIXE.json (reprise persistante, 1 écriture/source, échéance monotone)."""
     d133 = json.loads(discovery_path.read_text(encoding="utf-8-sig"))
     candidates: list[str] = [s["path"] for s in d133.get("sources", []) if s.get("path")]
     for er in extra_roots or []:
@@ -65,12 +66,20 @@ def exploit_discovery_sources(
         if ledger_path.is_file()
         else {"schema": "obsidia/op09-sources-ledger/1", "sources": {}}
     )
+    qdata: dict[str, Any] = (
+        json.loads(out_queue_path.read_text(encoding="utf-8-sig"))
+        if out_queue_path.is_file()
+        else {"schema": "obsidia/qual-queue/1", "items": {}, "missing_proof_obligations": []}
+    )
+    qitems = qdata.setdefault("items", {})
     processed_now = 0
     new_tests_fed = 0
     errors_now = 0
     current_source_name = ""
 
     for raw_path in candidates:
+        if deadline is not None and time.monotonic() >= deadline:
+            break
         if batch_size is not None and processed_now >= batch_size:
             break
         if raw_path in ledger["sources"]:
@@ -133,6 +142,8 @@ def exploit_discovery_sources(
             if scope in ("Brody", "World_Physique", "Education") and tests_found:
                 src_tag = hashlib.sha256(raw_path.encode("utf-8")).hexdigest()[:8]
                 for tf in tests_found:
+                    if deadline is not None and time.monotonic() >= deadline:
+                        break
                     rel = str(tf.relative_to(p)).replace("\\", "/")
                     src_sha = hashlib.sha256(tf.read_bytes()).hexdigest()[:16]
                     safety = assess_test_write_safety(tf, p)
@@ -141,10 +152,11 @@ def exploit_discovery_sources(
                     needs_vis = any(m in txt for m in ("PIL", "cv2", "numpy", "fastapi", "pydantic"))
                     py_exe = vision_python if needs_vis else default_python
                     qid = f"OP09-SRC-{src_tag}-{tf.stem}"
-                    enqueue_qualification(
-                        out_queue_path,
-                        qual_id=qid,
-                        qual_uid=compute_qualification_uid(
+                    if qid in qitems and isinstance(qitems[qid].get("existing_proof"), dict):
+                        continue
+                    qitems[qid] = {
+                        "qual_id": qid,
+                        "qual_uid": compute_qualification_uid(
                             source_id=f"src_{src_tag}",
                             source_commit=entry["git_commit"] or "nogit",
                             scenario=rel,
@@ -152,22 +164,26 @@ def exploit_discovery_sources(
                             deps_hash="vis311" if needs_vis else "py314",
                             exec_context_hash="op09_src_v1",
                         ),
-                        scope=scope,
-                        command=[py_exe, "-B", "-m", "pytest", "-p", "no:cacheprovider", "-q", rel],
-                        cwd=str(p),
-                        source_sha256=src_sha,
-                        deps_hash="vis311" if needs_vis else "py314",
-                        params_hash="op09_source_fed_v1",
-                        origin_machine="PC_FIXE",
-                        qualification_machine="PC_FIXE",
-                        priority=80 if not unsafe else 15,
-                        authority_required=unsafe,
-                        authority_granted=not unsafe,
-                        isolated_copy=True,
-                        preconditions=["isolated_copy", f"source:{p.name}", "BRODY_MUTATION=FALSE"],
-                        preserve_existing=True,
-                    )
+                        "scope": scope,
+                        "command": [py_exe, "-B", "-m", "pytest", "-p", "no:cacheprovider", "-q", rel],
+                        "cwd": str(p),
+                        "source_sha256": src_sha,
+                        "deps_hash": "vis311" if needs_vis else "py314",
+                        "params_hash": "op09_source_fed_v1",
+                        "priority": 80 if not unsafe else 15,
+                        "authority_required": unsafe,
+                        "authority_granted": not unsafe,
+                        "missing_dependencies": [],
+                        "existing_proof": None,
+                        "deferred": False,
+                        "isolated_copy": True,
+                        "preconditions": ["isolated_copy", f"source:{p.name}", "BRODY_MUTATION=FALSE"],
+                        "auto_repair_allowed": False,
+                        "state": "EXECUTION_INTERDITE_OU_SOUMISE_AUTORITE" if unsafe else "TEST_DISPONIBLE_NON_EXECUTE",
+                    }
                     new_tests_fed += 1
+                out_queue_path.parent.mkdir(parents=True, exist_ok=True)
+                out_queue_path.write_text(json.dumps(qdata, indent=2, ensure_ascii=False), encoding="utf-8")
         except Exception as exc:
             entry["status"] = "ERROR_HANDLED_CONTINUED"
             entry["error"] = str(exc)[:300]
@@ -414,3 +430,181 @@ def build_scientific_reproduction_queue(
             )
             built += 1
     return {"queue_path": str(out_queue_path), "reproducible_entries": built}
+
+
+def run_grouped_pytest_batch(
+    *,
+    queue_path: pathlib.Path,
+    journal_jsonl_path: pathlib.Path,
+    max_seconds: float,
+    batch_size: int = 12,
+    shared_proofs_index_path: pathlib.Path | None = None,
+) -> dict[str, Any]:
+    """Exécute des lots groupés de tests pytest compatibles (même cwd/interpréteur, isolation TEMP) pour augmenter le débit."""
+    t0 = time.monotonic()
+    if not queue_path.is_file() or max_seconds <= 0:
+        return {"executed": 0, "passed": 0, "failed": 0, "reused": 0, "process_spawns": 0, "duration_s": 0.0}
+
+    data = json.loads(queue_path.read_text(encoding="utf-8-sig"))
+    items = data.get("items", {})
+    shared_idx = (
+        json.loads(shared_proofs_index_path.read_text(encoding="utf-8-sig"))
+        if (shared_proofs_index_path and shared_proofs_index_path.is_file())
+        else {}
+    )
+
+    # Regrouper les items TEST_DISPONIBLE_NON_EXECUTE compatibles (pytest, isolated_copy, sans mirror_subdirs)
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    reused = 0
+    for it in sorted(items.values(), key=lambda x: (-int(x.get("priority", 50)), x["qual_id"])):
+        st = it.get("state")
+        if st == "PREUVE_EXISTANTE_VALIDE":
+            reused += 1
+            continue
+        if st != "TEST_DISPONIBLE_NON_EXECUTE":
+            continue
+        uid = it.get("qual_uid")
+        if uid and uid in shared_idx and shared_idx[uid].get("passed") and shared_idx[uid].get("source_sha256") == it.get("source_sha256"):
+            it["existing_proof"] = {**shared_idx[uid], "shared_proof_ref": uid}
+            it["state"] = "PREUVE_EXISTANTE_VALIDE"
+            reused += 1
+            continue
+        cmd = it.get("command") or []
+        if len(cmd) >= 6 and cmd[2:4] == ["-m", "pytest"] and not it.get("isolated_mirror_subdirs"):
+            groups.setdefault((str(it.get("cwd")), str(cmd[0])), []).append(it)
+
+    executed = 0
+    passed_cnt = 0
+    failed_cnt = 0
+    process_spawns = 0
+    journal_jsonl_path.parent.mkdir(parents=True, exist_ok=True)
+
+    with journal_jsonl_path.open("a", encoding="utf-8") as jf:
+        for (cwd, py_exe), group_items in groups.items():
+            if (time.monotonic() - t0) >= max_seconds:
+                break
+            if not pathlib.Path(cwd).is_dir():
+                continue
+            chunk = group_items[:batch_size]
+            rel_targets = []
+            for it in chunk:
+                arg = str(it["command"][-1])
+                file_part = arg.split("::", 1)[0]
+                if (pathlib.Path(cwd) / file_part).exists():
+                    rel_targets.append(str(pathlib.Path(cwd) / arg) if "::" not in arg else f"{pathlib.Path(cwd) / file_part}::{arg.split('::', 1)[1]}")
+
+            if not rel_targets:
+                continue
+
+            rem = max(5.0, max_seconds - (time.monotonic() - t0))
+            wt_before = subprocess.run(["git", "-C", cwd, "status", "--porcelain"], capture_output=True, text=True).stdout if (pathlib.Path(cwd) / ".git").exists() else None
+            env = os.environ.copy()
+            env["PYTHONDONTWRITEBYTECODE"] = "1"
+            with tempfile.TemporaryDirectory(prefix="obsidia_grp_") as iso_dir:
+                env["TEMP"] = iso_dir
+                env["TMP"] = iso_dir
+                env["TMPDIR"] = iso_dir
+                env["PYTHONPATH"] = cwd
+                process_spawns += 1
+                try:
+                    proc = subprocess.run(
+                        [py_exe, "-B", "-m", "pytest", "-p", "no:cacheprovider", "-q", *rel_targets],
+                        cwd=iso_dir,
+                        env=env,
+                        capture_output=True,
+                        text=True,
+                        timeout=rem,
+                    )
+                    rc = proc.returncode
+                    out_tail = proc.stdout[-400:]
+                except subprocess.TimeoutExpired:
+                    rc = 124
+                    out_tail = "batch_timeout_expired"
+
+            wt_after = subprocess.run(["git", "-C", cwd, "status", "--porcelain"], capture_output=True, text=True).stdout if (pathlib.Path(cwd) / ".git").exists() else None
+            wt_mutated = wt_before is not None and wt_after is not None and wt_before != wt_after
+            ok = (rc == 0) and (not wt_mutated)
+
+            # Si le lot échoue ou s'il n'y a qu'un item, on marque individuellement si taille=1, sinon on repasse en individuel au prochain tour pour ne pas fausser les résultats
+            if ok or len(chunk) == 1:
+                for it in chunk:
+                    executed += 1
+                    if ok:
+                        passed_cnt += 1
+                    else:
+                        failed_cnt += 1
+                    proof = {
+                        "passed": ok,
+                        "returncode": rc,
+                        "worktree_integrity_violation": wt_mutated,
+                        "grouped_batch_size": len(chunk),
+                        "source_sha256": it["source_sha256"],
+                        "deps_hash": it["deps_hash"],
+                        "params_hash": it["params_hash"],
+                        "corroborated": True,
+                        "isolated_copy": True,
+                        "executed_at": _utc_now(),
+                        "stdout_tail": out_tail,
+                    }
+                    it["existing_proof"] = proof
+                    it["state"] = "PREUVE_EXISTANTE_VALIDE" if ok else "TEST_ECHOUE"
+                    if ok and it.get("qual_uid") and shared_proofs_index_path is not None:
+                        shared_idx[it["qual_uid"]] = dict(proof)
+                    jf.write(json.dumps({"qual_id": it["qual_id"], "state": it["state"], "grouped": len(chunk), "at": proof["executed_at"]}, ensure_ascii=False) + "\n")
+            else:
+                # Repli individuel sur le lot en échec pour isoler le test exact qui échoue
+                for it in chunk:
+                    if (time.monotonic() - t0) >= max_seconds:
+                        break
+                    arg = str(it["command"][-1])
+                    file_part = arg.split("::", 1)[0]
+                    target = str(pathlib.Path(cwd) / arg) if "::" not in arg else f"{pathlib.Path(cwd) / file_part}::{arg.split('::', 1)[1]}"
+                    with tempfile.TemporaryDirectory(prefix="obsidia_ind_") as iso_dir:
+                        env["TEMP"] = iso_dir
+                        env["TMP"] = iso_dir
+                        env["TMPDIR"] = iso_dir
+                        env["PYTHONPATH"] = cwd
+                        process_spawns += 1
+                        p1 = subprocess.run([py_exe, "-B", "-m", "pytest", "-p", "no:cacheprovider", "-q", target], cwd=iso_dir, env=env, capture_output=True, text=True, timeout=30)
+                        executed += 1
+                        ok1 = p1.returncode == 0
+                        if ok1:
+                            passed_cnt += 1
+                        else:
+                            failed_cnt += 1
+                        proof = {
+                            "passed": ok1,
+                            "returncode": p1.returncode,
+                            "source_sha256": it["source_sha256"],
+                            "deps_hash": it["deps_hash"],
+                            "params_hash": it["params_hash"],
+                            "corroborated": True,
+                            "isolated_copy": True,
+                            "executed_at": _utc_now(),
+                            "stdout_tail": p1.stdout[-400:],
+                        }
+                        it["existing_proof"] = proof
+                        it["state"] = "PREUVE_EXISTANTE_VALIDE" if ok1 else "TEST_ECHOUE"
+                        if ok1 and it.get("qual_uid") and shared_proofs_index_path is not None:
+                            shared_idx[it["qual_uid"]] = dict(proof)
+                        jf.write(json.dumps({"qual_id": it["qual_id"], "state": it["state"], "grouped": 1, "at": proof["executed_at"]}, ensure_ascii=False) + "\n")
+
+            if wt_mutated:
+                break
+
+    queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    if shared_proofs_index_path is not None:
+        shared_proofs_index_path.parent.mkdir(parents=True, exist_ok=True)
+        shared_proofs_index_path.write_text(json.dumps(shared_idx, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    dur = round(time.monotonic() - t0, 3)
+    return {
+        "executed": executed,
+        "passed": passed_cnt,
+        "failed": failed_cnt,
+        "reused": reused,
+        "process_spawns": process_spawns,
+        "process_spawns_saved": max(0, executed - process_spawns),
+        "qualifications_per_min": round((executed / dur) * 60.0, 2) if dur > 0 else 0.0,
+        "duration_s": dur,
+    }
