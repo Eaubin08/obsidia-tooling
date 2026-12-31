@@ -258,6 +258,16 @@ def enqueue_qualification(
     return item
 
 
+def _git_status_snapshot(cwd: str | None) -> str | None:
+    if not cwd:
+        return None
+    p = pathlib.Path(cwd)
+    if not (p / ".git").exists():
+        return None
+    proc = subprocess.run(["git", "-C", str(p), "status", "--porcelain"], capture_output=True, text=True)
+    return proc.stdout if proc.returncode == 0 else None
+
+
 def run_qualification_queue(
     *,
     queue_path: pathlib.Path,
@@ -268,6 +278,7 @@ def run_qualification_queue(
     chantier_id: str | None = None,
     min_free_disk_mb: int = 256,
     shared_proofs_index_path: pathlib.Path | None = None,
+    active_worktree_guard: bool = True,
 ) -> dict[str, Any]:
     """Exécute la file autonome sans LLM (reprise incrémentale, isolation et capitalisation par chantier)."""
     t0 = time.monotonic()
@@ -340,6 +351,7 @@ def run_qualification_queue(
             run_env = os.environ.copy()
             run_env["PYTHONDONTWRITEBYTECODE"] = "1"
             raw_cwd = item.get("cwd")
+            wt_before = _git_status_snapshot(raw_cwd) if active_worktree_guard else None
             if item.get("isolated_copy") and raw_cwd and pathlib.Path(raw_cwd).is_dir():
                 with tempfile.TemporaryDirectory(prefix="obsidia_iso_") as iso_dir:
                     prev_pp = run_env.get("PYTHONPATH", "")
@@ -355,15 +367,18 @@ def run_qualification_queue(
                     proc = subprocess.run(abs_cmd, cwd=iso_dir, env=run_env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
             else:
                 proc = subprocess.run(cmd, cwd=raw_cwd, env=run_env, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            wt_after = _git_status_snapshot(raw_cwd) if active_worktree_guard else None
+            wt_mutated = wt_before is not None and wt_after is not None and wt_before != wt_after
             executed += 1
             se["executed"] += 1
-            passed = proc.returncode == 0
+            passed = (proc.returncode == 0) and (not wt_mutated)
             if not passed:
                 failed += 1
                 se["failed"] += 1
             item["existing_proof"] = {
                 "passed": passed,
                 "returncode": proc.returncode,
+                "worktree_integrity_violation": wt_mutated,
                 "source_sha256": item["source_sha256"],
                 "deps_hash": item["deps_hash"],
                 "params_hash": item["params_hash"],
@@ -375,6 +390,11 @@ def run_qualification_queue(
                 "stderr_tail": proc.stderr[-400:],
             }
             item["state"] = "PREUVE_EXISTANTE_VALIDE" if passed else "TEST_ECHOUE"
+            if wt_mutated:
+                stopped_reason = f"active_worktree_mutation_detected:{item['qual_id']}"
+                data["missing_proof_obligations"] = blocked_or_missing
+                queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+                break
             if passed and uid and shared_proofs_index_path is not None:
                 shared_index[uid] = dict(item["existing_proof"])
                 shared_proofs_index_path.parent.mkdir(parents=True, exist_ok=True)

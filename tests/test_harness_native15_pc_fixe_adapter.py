@@ -11,8 +11,11 @@ if str(REPO) not in sys.path:
 from obsidia_tooling.harness.maturity_qualification import enqueue_qualification, run_qualification_queue
 from obsidia_tooling.harness.pc_fixe_adapter import (
     COMMON_LOGICAL_SCOPES,
+    assess_test_write_safety,
+    build_controlled_dependency_plan,
     classify_test_scopes,
     compute_qualification_uid,
+    inspect_brody_heritage,
     inspect_common_source,
     inspect_gps_scope,
 )
@@ -118,3 +121,22 @@ class Native15PcFixeAdapterTests(unittest.TestCase):
             ginv = inspect_gps_scope(gps)
             self.assertTrue(ginv["connections_confirmed"])
             self.assertFalse(ginv["campaigns_executed"])
+
+    def test_write_safety_guard_and_controlled_deps_plan(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            t = pathlib.Path(tmp)
+            safe_f = t / "test_safe.py"
+            safe_f.write_text("def test_ok(tmp_path):\n    (tmp_path / 'a.txt').write_text('ok')\n", encoding="utf-8")
+            unsafe_f = t / "test_unsafe.py"
+            unsafe_f.write_text("import pathlib\npathlib.Path(__file__).parent.joinpath('leak.txt').write_text('x')\n", encoding="utf-8")
+            self.assertTrue(assess_test_write_safety(safe_f, t)["safe_for_active_worktree"])
+            res_u = assess_test_write_safety(unsafe_f, t)
+            self.assertFalse(res_u["safe_for_active_worktree"])
+            self.assertIn("file_relative_write_risk", res_u["risks"])
+
+            req = t / "requirements.txt"
+            req.write_text("pytest>=8.0.0\n", encoding="utf-8")
+            plan = build_controlled_dependency_plan(requirements_files=[req], missing_imports=["PIL", "numpy"])
+            self.assertFalse(plan["global_pip_allowed"])
+            self.assertFalse(plan["borrow_jarvis_or_openjarvis_allowed"])
+            self.assertEqual([p["pip_package"] for p in plan["packages_to_resolve"]], ["pillow", "numpy"])

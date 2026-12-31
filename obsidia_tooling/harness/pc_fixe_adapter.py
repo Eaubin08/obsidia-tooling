@@ -297,3 +297,206 @@ def build_pc_fixe_inventory(
             "RELEASE": "HOLD",
         },
     }
+
+
+IMPORT_TO_PIP_PACKAGE = {
+    "PIL": "pillow",
+    "cv2": "opencv-python-headless",
+    "numpy": "numpy",
+    "torch": "torch",
+    "yaml": "pyyaml",
+    "fastapi": "fastapi",
+    "uvicorn": "uvicorn[standard]",
+    "pydantic": "pydantic",
+    "httpx": "httpx",
+    "requests": "requests",
+    "click": "click",
+    "pytest_asyncio": "pytest-asyncio",
+}
+
+PRESERVED_F10_OP32_QUEUES = (
+    "F10_RF_ISOLATED_ENGINES_QUEUE.json",
+    "F10_RF_NATIVE_FORGE_750_QUEUE.json",
+    "F10_RF_OP28_114_QUEUE.json",
+    "F10_RF_OP29_96_QUEUE.json",
+    "F10_RF_OP32_QUEUE.json",
+    "F10_RF_RESIDUAL_STRUCTURAL_QUEUE.json",
+    "F10_RF_ISSUES_REGISTER.json",
+)
+
+BRODY_HOLD_FOUNDER_ITEMS = (
+    "ISS_500K_THRESHOLD",
+    "ISS_UCR_21_PINS",
+    "ISS_X144_LINKS",
+    "ISS_SCI_REGISTRY_38_39",
+    "ISS_CANON_PIN",
+    "DOUBLE_SEALS_PY",
+    "SCF_OBAN_CONTINUUM_PATTERN_TOK_DORMANT",
+    "OP32_B_ACTIVE_WORK",
+    "F10_RF_ACTIVE_WORK",
+)
+
+
+def assess_test_write_safety(py_file: pathlib.Path, source_root: pathlib.Path) -> dict[str, Any]:
+    """Détecte les risques d'écriture hors cwd/TEMP (chemins absolus, __file__, sqlite, rmtree) sur worktree actif."""
+    text = py_file.read_text(encoding="utf-8", errors="ignore")
+    risks: list[str] = []
+    has_write_op = any(
+        tok in text
+        for tok in (".write_text(", ".write_bytes(", "shutil.rmtree(", "shutil.copy", "os.remove(", "os.unlink(", "sqlite3.connect(")
+    )
+    if not has_write_op and 'open(' in text:
+        if any(m in text for m in ('"w"', "'w'", '"a"', "'a'", '"wb"', "'wb'", '"ab"', "'ab'")):
+            has_write_op = True
+
+    if has_write_op:
+        if "__file__" in text:
+            risks.append("file_relative_write_risk")
+        if any(p in text for p in ("C:\\", "C:/", "D:\\", "D:/", "Path.home()", "expanduser(")):
+            risks.append("absolute_or_home_write_risk")
+        if "sqlite3.connect(" in text and ":memory:" not in text and "tmp_path" not in text and "TemporaryDirectory" not in text:
+            risks.append("sqlite_persistent_write_risk")
+        if "shutil.rmtree(" in text and "tmp_path" not in text and "TemporaryDirectory" not in text:
+            risks.append("unscoped_rmtree_risk")
+
+    return {
+        "safe_for_active_worktree": len(risks) == 0,
+        "risks": risks,
+    }
+
+
+def parse_requirements_constraints(requirements_files: list[pathlib.Path]) -> dict[str, str]:
+    """Extrait les contraintes de versions réelles depuis requirements*.txt."""
+    constraints: dict[str, str] = {}
+    for req_file in requirements_files:
+        if not req_file.is_file():
+            continue
+        for raw in req_file.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or line.startswith("-r "):
+                continue
+            for sep in (">=", "==", "<=", "~=", "!="):
+                if sep in line:
+                    pkg = line.split(sep, 1)[0].split("[", 1)[0].strip().lower()
+                    constraints[pkg] = line
+                    break
+            else:
+                constraints[line.lower()] = line
+    return constraints
+
+
+def build_controlled_dependency_plan(
+    *,
+    requirements_files: list[pathlib.Path],
+    missing_imports: list[str],
+    isolated_venv_rel: str = ".venv_vision_pc_fixe",
+) -> dict[str, Any]:
+    """Prépare un plan de résolution contrôlée des dépendances manquantes en environnement isolé."""
+    constraints = parse_requirements_constraints(requirements_files)
+    packages: list[dict[str, Any]] = []
+    for imp in sorted(set(missing_imports)):
+        pip_name = IMPORT_TO_PIP_PACKAGE.get(imp, imp.lower())
+        spec = constraints.get(pip_name.lower(), pip_name)
+        packages.append(
+            {
+                "import_name": imp,
+                "pip_package": pip_name,
+                "version_spec": spec,
+                "source": "requirements_constraint" if pip_name.lower() in constraints else "ast_import_detected",
+            }
+        )
+    return {
+        "schema": "obsidia/controlled-deps-plan/1",
+        "global_pip_allowed": False,
+        "borrow_jarvis_or_openjarvis_allowed": False,
+        "target_isolated_venv": isolated_venv_rel,
+        "packages_to_resolve": packages,
+        "status": "PLAN_READY_NO_GLOBAL_INSTALL",
+    }
+
+
+def inspect_brody_heritage(
+    brody_root: pathlib.Path,
+    *,
+    runtime_python: str | None = None,
+) -> dict[str, Any]:
+    """Inventorie en lecture seule BRODY_X138_R50_PORTABLE (tests, oracles, preuves historiques, F10_RF/OP32-B)."""
+    git_meta = _git_info(brody_root)
+    excl_dirs = {".git", ".venv", "__pycache__", "node_modules", ".pytest_cache", "freeze", "_FREEZE", "F4F_FINAL_RECOVERY"}
+    search_roots = ["tests", "periphery", "combinatorial_coverage_layer", "apps", "proofs"]
+    discovered_tests: list[dict[str, Any]] = []
+    seen_rel: set[str] = set()
+    required_pkgs: set[str] = set()
+
+    for sub in search_roots:
+        sroot = brody_root / sub
+        if not sroot.is_dir():
+            continue
+        for tf in sorted(sroot.rglob("test_*.py")):
+            if set(tf.parts) & excl_dirs:
+                continue
+            rel = str(tf.relative_to(brody_root)).replace("\\", "/")
+            if rel in seen_rel:
+                continue
+            seen_rel.add(rel)
+            imports = _collect_third_party_imports(tf, brody_root)
+            required_pkgs.update(imports)
+            safety = assess_test_write_safety(tf, brody_root)
+            discovered_tests.append(
+                {
+                    "rel_path": rel,
+                    "third_party_imports": imports,
+                    "safe_for_active_worktree": safety["safe_for_active_worktree"],
+                    "write_risks": safety["risks"],
+                }
+            )
+
+    oracles_dir = brody_root / "data" / "scientific_oracles"
+    oracle_files_count = sum(1 for p in oracles_dir.rglob("*") if p.is_file()) if oracles_dir.is_dir() else 0
+
+    preserved_queues = {
+        qname: (brody_root / qname).is_file() for qname in PRESERVED_F10_OP32_QUEUES
+    }
+    historical_proof_artifacts = {}
+    for rel_art in (
+        "F10_RF_POST_QUALIFICATION_CHECKPOINT.json",
+        "F10_RF_CUMULATIVE_FUNCTIONAL_MATRIX.json",
+        "audit/legacy_root/audit_regression_report.json",
+    ):
+        p = brody_root / rel_art
+        if p.is_file():
+            historical_proof_artifacts[rel_art] = hashlib.sha256(p.read_bytes()).hexdigest()
+
+    native_verifiers = [
+        rel for rel in ("proofs/verifiers/verify_all.py", "run_lyapunov.py", "benchmarks/run_benchmark.py")
+        if (brody_root / rel).is_file()
+    ]
+
+    pkg_status = {pkg: _is_module_available(pkg, runtime_python) for pkg in sorted(required_pkgs)}
+    missing_pkgs = [p for p, ok in pkg_status.items() if not ok]
+    deps_plan = build_controlled_dependency_plan(
+        requirements_files=[brody_root / "requirements.txt", brody_root / "requirements-dev.txt"],
+        missing_imports=missing_pkgs,
+    )
+
+    return {
+        "schema": "obsidia/pc-fixe-brody-heritage/1",
+        "source_path": str(brody_root),
+        "git": git_meta,
+        "counts": {
+            "real_tests": len(discovered_tests),
+            "safe_tests": sum(1 for t in discovered_tests if t["safe_for_active_worktree"]),
+            "unsafe_write_blocked": sum(1 for t in discovered_tests if not t["safe_for_active_worktree"]),
+            "scientific_oracle_files": oracle_files_count,
+            "native_verifiers": len(native_verifiers),
+            "preserved_f10_op32_queues": sum(1 for v in preserved_queues.values() if v),
+            "historical_proof_artifacts": len(historical_proof_artifacts),
+        },
+        "package_availability": pkg_status,
+        "controlled_dependency_plan": deps_plan,
+        "native_verifiers": native_verifiers,
+        "preserved_queues": preserved_queues,
+        "historical_proof_artifacts": historical_proof_artifacts,
+        "hold_founder_items": list(BRODY_HOLD_FOUNDER_ITEMS),
+        "real_tests": discovered_tests,
+    }
