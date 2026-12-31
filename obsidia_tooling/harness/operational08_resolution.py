@@ -331,12 +331,25 @@ def reactivate_resolved_qualifications(
     available_modules: set[str],
     target_python: str,
 ) -> dict[str, Any]:
-    """Réactive uniquement les qualifications dont les dépendances manquantes sont désormais installées."""
+    """Réactive uniquement les qualifications résolues et distingue réactivation, attente, exécution et qualification."""
     data = json.loads(queue_path.read_text(encoding="utf-8-sig"))
-    reactivated = 0
+    reactivated_now = 0
+    pending_execution = 0
+    executed_passed = 0
+    executed_failed = 0
     still_blocked = 0
+
     for it in data.get("items", {}).values():
-        if it.get("state") != "DEPENDANCE_MANQUANTE":
+        st = it.get("state")
+        if it.get("op08_reactivated_at"):
+            if st == "TEST_DISPONIBLE_NON_EXECUTE":
+                pending_execution += 1
+            elif st == "PREUVE_EXISTANTE_VALIDE":
+                executed_passed += 1
+            elif st == "TEST_ECHOUE":
+                executed_failed += 1
+
+        if st != "DEPENDANCE_MANQUANTE":
             continue
         missing = list(it.get("missing_dependencies") or [])
         if not missing:
@@ -353,10 +366,20 @@ def reactivate_resolved_qualifications(
             it["deps_hash"] = hashlib.sha256(f"resolved:{target_python}".encode("utf-8")).hexdigest()[:16]
             it["state"] = "TEST_DISPONIBLE_NON_EXECUTE"
             it["op08_reactivated_at"] = _utc_now()
-            reactivated += 1
+            it["op08_target_python"] = target_python
+            reactivated_now += 1
+            pending_execution += 1
         else:
             it["missing_dependencies"] = remaining
             still_blocked += 1
 
     queue_path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-    return {"queue": queue_path.name, "reactivated": reactivated, "still_blocked": still_blocked}
+    return {
+        "queue": queue_path.name,
+        "compatible_interpreter": target_python,
+        "reactivated": reactivated_now,
+        "pending_execution": pending_execution,
+        "executed_passed": executed_passed,
+        "executed_failed": executed_failed,
+        "still_blocked": still_blocked,
+    }
